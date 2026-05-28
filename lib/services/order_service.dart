@@ -27,10 +27,27 @@ class OrderService {
     return Order.fromJson(data);
   }
 
-  Future<Order> createOrder(List<Map<String, dynamic>> items) async {
+  /// Full checkout matching CartSidebar.vue placeOrder()
+  Future<Order> createOrder({
+    required List<Map<String, dynamic>> items,
+    required Map<String, String> shippingAddress,
+    required String paymentMethod,
+    double deliveryFee = 0,
+    double discountAmount = 0,
+    String? promoCode,
+    String? notes,
+  }) async {
     final response = await _dio.post(
       ApiConstants.orders,
-      data: {'items': items},
+      data: {
+        'items': items,
+        'shipping_address': shippingAddress,
+        'payment_method': paymentMethod,
+        'delivery_fee': deliveryFee,
+        'discount_amount': discountAmount,
+        if (promoCode != null) 'promo_code': promoCode,
+        if (notes != null) 'notes': notes,
+      },
     );
     final data = response.data['data'] ?? response.data;
     return Order.fromJson(data);

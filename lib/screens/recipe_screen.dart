@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../core/constants.dart';
 import '../models/recipe.dart';
 import '../services/recipe_service.dart';
@@ -70,19 +71,22 @@ class _RecipeScreenState extends State<RecipeScreen> {
                         if (featured != null) _buildFeatured(featured),
                         const SizedBox(height: 14),
                         const Text('Resep populer',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                         const SizedBox(height: 10),
                         GridView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
-                            crossAxisSpacing: 8,
-                            mainAxisSpacing: 8,
-                            childAspectRatio: 0.88,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            childAspectRatio: 0.75,
                           ),
-                          itemCount: popular.length > 4 ? 4 : popular.length,
-                          itemBuilder: (_, i) => RecipeCard(recipe: popular[i]),
+                          itemCount: popular.length > 6 ? 6 : popular.length,
+                          itemBuilder: (_, i) => RecipeCard(
+                            recipe: popular[i],
+                            animationIndex: i,
+                          ),
                         ),
                       ],
                     ),
@@ -150,22 +154,48 @@ class _RecipeScreenState extends State<RecipeScreen> {
   }
 
   Widget _buildFeatured(Recipe recipe) {
+    final hasImage = recipe.resolvedImageUrl != null &&
+        recipe.resolvedImageUrl!.isNotEmpty;
+
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.cardBorder, width: 0.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         children: [
           Container(
-            height: 120,
+            height: 160,
             width: double.infinity,
             decoration: BoxDecoration(
               color: AppColors.pendingBg,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
             ),
-            child: Center(child: Text(recipe.emoji ?? '🍽', style: const TextStyle(fontSize: 50))),
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+              child: hasImage
+                  ? CachedNetworkImage(
+                      imageUrl: recipe.resolvedImageUrl!,
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      height: double.infinity,
+                      placeholder: (_, __) => Center(
+                        child: Text(recipe.emoji ?? '🍽', style: const TextStyle(fontSize: 50)),
+                      ),
+                      errorWidget: (_, __, ___) => Center(
+                        child: Text(recipe.emoji ?? '🍽', style: const TextStyle(fontSize: 50)),
+                      ),
+                    )
+                  : Center(child: Text(recipe.emoji ?? '🍽', style: const TextStyle(fontSize: 50))),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
@@ -178,13 +208,13 @@ class _RecipeScreenState extends State<RecipeScreen> {
                       _tag(recipe.category!, AppColors.doneBg, AppColors.doneFg),
                     if (recipe.isAiGenerated) ...[
                       const SizedBox(width: 6),
-                      _tag('AI', AppColors.aiBubbleBg, AppColors.aiBubbleFg),
+                      _tag('✨ AI', AppColors.aiBubbleBg, AppColors.aiBubbleFg),
                     ],
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(recipe.title,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                 const SizedBox(height: 6),
                 Row(
                   children: [

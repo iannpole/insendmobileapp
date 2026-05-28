@@ -16,16 +16,14 @@ class _LoginScreenState extends State<LoginScreen>
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
   bool _obscure = true;
+  bool _showEmailForm = false; // toggles expanded email/pass form
   late AnimationController _animCtrl;
   late Animation<double> _fadeAnim;
 
   @override
   void initState() {
     super.initState();
-    _animCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
+    _animCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
     _fadeAnim = CurvedAnimation(parent: _animCtrl, curve: Curves.easeOut);
     _animCtrl.forward();
   }
@@ -38,236 +36,389 @@ class _LoginScreenState extends State<LoginScreen>
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  // ── helpers ──────────────────────────────────────────────────────────────
+
+  void _showError(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(msg),
+      backgroundColor: AppColors.error,
+      behavior: SnackBarBehavior.floating,
+      margin: const EdgeInsets.all(16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ));
+  }
+
+  Future<void> _submitEmail() async {
     if (!_formKey.currentState!.validate()) return;
     final auth = context.read<AuthProvider>();
     final ok = await auth.login(_emailCtrl.text.trim(), _passCtrl.text);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(auth.error ?? 'Login gagal'),
-          backgroundColor: AppColors.error,
-        ),
-      );
-    }
+    if (!ok && mounted && auth.error != null) _showError(auth.error!);
   }
+
+  Future<void> _googleLogin() async {
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.loginWithGoogle();
+    if (!ok && mounted && auth.error != null) _showError(auth.error!);
+  }
+
+  Future<void> _appleLogin() async {
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.loginWithApple();
+    if (!ok && mounted && auth.error != null) _showError(auth.error!);
+  }
+
+  // ── UI ───────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
 
     return Scaffold(
-      backgroundColor: AppColors.primary,
-      body: SafeArea(
-        child: FadeTransition(
-          opacity: _fadeAnim,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
-            child: Column(
-              children: [
-                const SizedBox(height: 60),
-                // Logo area
-                Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: const Icon(
-                    Icons.eco_rounded,
-                    size: 42,
-                    color: AppColors.accent,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'InSend',
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.accent,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Masak lebih mudah, belanja lebih segar',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textOnPrimary.withValues(alpha: 0.7),
-                  ),
-                ),
-                const SizedBox(height: 48),
-
-                // Form card
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        blurRadius: 30,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: Colors.white,
+      body: FadeTransition(
+        opacity: _fadeAnim,
+        child: Column(
+          children: [
+            // ── TOP: Logo + tagline ────────────────────────────────────────
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(Icons.eco_rounded, color: AppColors.accent, size: 22),
+                        ),
+                        const SizedBox(width: 10),
                         const Text(
-                          'Masuk',
+                          'inSend',
                           style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
                             color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Selamat datang kembali!',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        // Email
-                        TextFormField(
-                          controller: _emailCtrl,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: _inputDecoration(
-                            'Email',
-                            Icons.email_outlined,
-                          ),
-                          validator: (v) =>
-                              v == null || !v.contains('@') ? 'Email tidak valid' : null,
-                        ),
-                        const SizedBox(height: 16),
-                        // Password
-                        TextFormField(
-                          controller: _passCtrl,
-                          obscureText: _obscure,
-                          decoration: _inputDecoration(
-                            'Password',
-                            Icons.lock_outline,
-                          ).copyWith(
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscure
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined,
-                                color: AppColors.textSecondary,
-                                size: 20,
-                              ),
-                              onPressed: () =>
-                                  setState(() => _obscure = !_obscure),
-                            ),
-                          ),
-                          validator: (v) => v == null || v.length < 6
-                              ? 'Minimal 6 karakter'
-                              : null,
-                        ),
-                        const SizedBox(height: 28),
-                        // Login button
-                        SizedBox(
-                          width: double.infinity,
-                          height: 52,
-                          child: ElevatedButton(
-                            onPressed: auth.isLoading ? null : _submit,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: AppColors.accent,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              elevation: 0,
-                            ),
-                            child: auth.isLoading
-                                ? const SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.5,
-                                      color: AppColors.accent,
-                                    ),
-                                  )
-                                : const Text(
-                                    'Masuk',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
+                            letterSpacing: -0.5,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-                // Register link
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Belum punya akun? ',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textOnPrimary.withValues(alpha: 0.7),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () =>
-                          Navigator.pushNamed(context, '/register'),
-                      child: const Text(
-                        'Daftar',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.accent,
-                        ),
-                      ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Welcome to inSend\nYour favourite fresh food, delivered fast.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.5),
                     ),
                   ],
                 ),
-                const SizedBox(height: 40),
-              ],
+              ),
             ),
-          ),
+
+            // ── MIDDLE: Farmer image ───────────────────────────────────────
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: Image.asset(
+                    'assets/images/farmer_bg.png',
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                    errorBuilder: (_, __, ___) => Container(
+                      color: AppColors.primaryLight,
+                      child: const Center(
+                        child: Text('🌾', style: TextStyle(fontSize: 80)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            // ── BOTTOM: Auth actions ───────────────────────────────────────
+            Container(
+              padding: EdgeInsets.fromLTRB(24, 28, 24, MediaQuery.of(context).padding.bottom + 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 20, offset: const Offset(0, -4)),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // ── "Get started" primary CTA ───────────────────────────
+                  SizedBox(
+                    width: double.infinity,
+                    height: 54,
+                    child: ElevatedButton(
+                      onPressed: auth.isLoading ? null : () {
+                        setState(() => _showEmailForm = !_showEmailForm);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1A1A1A),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      child: Text(
+                        _showEmailForm ? 'Tutup form' : 'Masuk dengan Email',
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+
+                  // ── Collapsible email / password form ───────────────────
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                    child: _showEmailForm
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 16),
+                            child: Form(
+                              key: _formKey,
+                              child: Column(
+                                children: [
+                                  _inputField(
+                                    controller: _emailCtrl,
+                                    label: 'Email',
+                                    icon: Icons.email_outlined,
+                                    keyboardType: TextInputType.emailAddress,
+                                    validator: (v) =>
+                                        v == null || !v.contains('@') ? 'Email tidak valid' : null,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  _inputField(
+                                    controller: _passCtrl,
+                                    label: 'Password',
+                                    icon: Icons.lock_outline,
+                                    obscure: _obscure,
+                                    suffix: IconButton(
+                                      icon: Icon(
+                                        _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                                        size: 20,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                      onPressed: () => setState(() => _obscure = !_obscure),
+                                    ),
+                                    validator: (v) =>
+                                        v == null || v.length < 6 ? 'Minimal 6 karakter' : null,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    height: 50,
+                                    child: ElevatedButton(
+                                      onPressed: auth.isLoading ? null : _submitEmail,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        foregroundColor: AppColors.accent,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(14)),
+                                      ),
+                                      child: auth.isLoading
+                                          ? const SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(
+                                                  strokeWidth: 2, color: AppColors.accent),
+                                            )
+                                          : const Text('Masuk',
+                                              style: TextStyle(
+                                                  fontSize: 15, fontWeight: FontWeight.w600)),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // ── Divider ─────────────────────────────────────────────
+                  Row(children: [
+                    Expanded(child: Divider(color: Colors.grey.shade200)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text('atau masuk dengan',
+                          style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
+                    ),
+                    Expanded(child: Divider(color: Colors.grey.shade200)),
+                  ]),
+
+                  const SizedBox(height: 20),
+
+                  // ── Social buttons row ───────────────────────────────────
+                  Row(
+                    children: [
+                      // Google
+                      Expanded(
+                        child: _socialBtn(
+                          onTap: auth.isLoading ? null : _googleLogin,
+                          icon: _googleIcon(),
+                          label: 'Google',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      // Apple
+                      Expanded(
+                        child: _socialBtn(
+                          onTap: auth.isLoading ? null : _appleLogin,
+                          icon: const Icon(Icons.apple, size: 22, color: Colors.black),
+                          label: 'Apple',
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // ── Sign up link ─────────────────────────────────────────
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text("Belum punya akun? ",
+                          style: TextStyle(fontSize: 13, color: Colors.grey.shade600)),
+                      GestureDetector(
+                        onTap: () => Navigator.pushNamed(context, '/register'),
+                        child: const Text(
+                          'Daftar Sekarang',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  InputDecoration _inputDecoration(String label, IconData icon) {
-    return InputDecoration(
-      labelText: label,
-      labelStyle: const TextStyle(
-        color: AppColors.textSecondary,
-        fontSize: 14,
-      ),
-      prefixIcon: Icon(icon, color: AppColors.primary, size: 20),
-      filled: true,
-      fillColor: AppColors.background,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error, width: 1),
+  // ── Reusable widgets ──────────────────────────────────────────────────────
+
+  Widget _inputField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    TextInputType? keyboardType,
+    bool obscure = false,
+    Widget? suffix,
+    String? Function(String?)? validator,
+  }) {
+    return TextFormField(
+      controller: controller,
+      obscureText: obscure,
+      keyboardType: keyboardType,
+      validator: validator,
+      style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        prefixIcon: Icon(icon, size: 18, color: AppColors.primary),
+        suffixIcon: suffix,
+        filled: true,
+        fillColor: AppColors.background,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+        focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
+        errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: AppColors.error, width: 1)),
+        focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: AppColors.error, width: 1.5)),
       ),
     );
   }
+
+  Widget _socialBtn({
+    required VoidCallback? onTap,
+    required Widget icon,
+    required String label,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        height: 48,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.grey.shade200, width: 1.5),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 2)),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            icon,
+            const SizedBox(width: 8),
+            Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _googleIcon() {
+    return SizedBox(
+      width: 22,
+      height: 22,
+      child: CustomPaint(painter: _GoogleIconPainter()),
+    );
+  }
+}
+
+// Simple Google "G" painter — no image dependency
+class _GoogleIconPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final r = size.width / 2;
+
+    // Red
+    canvas.drawArc(Rect.fromCircle(center: center, radius: r), -0.5, 2.1, false,
+        Paint()..color = const Color(0xFFEA4335)..strokeWidth = r * 0.35..style = PaintingStyle.stroke);
+    // Yellow
+    canvas.drawArc(Rect.fromCircle(center: center, radius: r), 1.6, 1.1, false,
+        Paint()..color = const Color(0xFFFBBC04)..strokeWidth = r * 0.35..style = PaintingStyle.stroke);
+    // Green
+    canvas.drawArc(Rect.fromCircle(center: center, radius: r), 2.7, 0.95, false,
+        Paint()..color = const Color(0xFF34A853)..strokeWidth = r * 0.35..style = PaintingStyle.stroke);
+    // Blue bar (the horizontal part of G)
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(size.width * 0.5, size.height * 0.4, size.width * 0.48, size.height * 0.2),
+        Radius.zero,
+      ),
+      Paint()..color = const Color(0xFF4285F4),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_) => false;
 }

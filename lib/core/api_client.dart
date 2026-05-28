@@ -32,9 +32,13 @@ class ApiClient {
         },
         onError: (error, handler) async {
           if (error.response?.statusCode == 401) {
+            // Token expired or invalid — clear it
             await StorageService.deleteToken();
+            // Re-throw so the UI can handle it gracefully
+            handler.reject(error);
+          } else {
+            handler.next(error);
           }
-          handler.next(error);
         },
       ),
     );

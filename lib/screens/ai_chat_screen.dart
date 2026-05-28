@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../core/constants.dart';
@@ -23,9 +23,13 @@ class _AiChatScreenState extends State<AiChatScreen> {
   final List<AiMessage> _messages = [];
   bool _sending = false;
   String? _conversationId;
-  File? _pickedImage;
+  dynamic _pickedImage; // dart:io File on mobile, XFile on web (unused)
 
-  final _suggestions = ['Ide sarapan cepat', 'Masak dari foto', 'Resep 2 porsi'];
+  final _suggestions = [
+    {'icon': '🍳', 'text': 'Ide sarapan 10 menit'},
+    {'icon': '📸', 'text': 'Resep dari foto kulkas'},
+    {'icon': '🥗', 'text': 'Menu sehat rendah kalori'},
+  ];
 
   @override
   void initState() {
@@ -33,7 +37,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
     // Add welcome message
     _messages.add(AiMessage(
       role: 'assistant',
-      content: 'Halo! Saya Insend AI.Bingung mau masak apa hari ini???, ceritakan bahan yang ada di kulkasmu atau upload foto, saya bantu buatkan resepnya!',
+      content: 'Halo! Saya Insend AI, asisten dapur pribadimu. Bingung mau masak apa hari ini? Ceritakan bahan yang ada di kulkasmu atau kirim foto, saya bantu buatkan resep spesial untukmu!',
     ));
   }
 
@@ -101,10 +105,15 @@ class _AiChatScreenState extends State<AiChatScreen> {
       }
     } catch (e) {
       if (mounted) {
+        String errorMsg = 'Maaf, terjadi kesalahan. Silakan coba lagi.';
+        // Handle 401 specifically
+        if (e.toString().contains('401') || e.toString().contains('Unauthorized')) {
+          errorMsg = 'Sesi kamu sudah habis. Silakan login kembali untuk menggunakan fitur AI.';
+        }
         setState(() {
           _messages.add(AiMessage(
             role: 'assistant',
-            content: 'Maaf, terjadi kesalahan. Silakan coba lagi.',
+            content: errorMsg,
           ));
           _sending = false;
           _pickedImage = null;
@@ -115,13 +124,21 @@ class _AiChatScreenState extends State<AiChatScreen> {
   }
 
   Future<void> _pickImage() async {
+    if (kIsWeb) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Upload gambar hanya tersedia di aplikasi mobile'),
+        behavior: SnackBarBehavior.floating,
+      ));
+      return;
+    }
     final picked = await _picker.pickImage(
       source: ImageSource.gallery,
       maxWidth: 1024,
       imageQuality: 80,
     );
     if (picked != null) {
-      setState(() => _pickedImage = File(picked.path));
+      // XFile works on both platforms; AiService accepts dynamic
+      setState(() => _pickedImage = picked);
     }
   }
 
@@ -132,7 +149,19 @@ class _AiChatScreenState extends State<AiChatScreen> {
       body: Column(
         children: [
           _buildHeader(),
-          Expanded(child: _buildChat()),
+          Expanded(
+            child: Stack(
+              children: [
+            // Background (subtle color instead of broken network image)
+                Positioned.fill(
+                  child: Container(
+                    color: AppColors.background,
+                  ),
+                ),
+                _buildChat(),
+              ],
+            ),
+          ),
           if (_pickedImage != null) _buildImagePreview(),
           _buildInputBar(),
         ],
@@ -142,40 +171,73 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   Widget _buildHeader() {
     return Container(
-      color: AppColors.primary,
+      padding: const EdgeInsets.only(bottom: 20),
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: const BorderRadius.only(
+          bottomLeft: Radius.circular(30),
+          bottomRight: Radius.circular(30),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+          child: Row(
             children: [
-              Row(
-                children: [
-                 Container(
-                    width: 40, // Diperbesar dari 10 agar pas untuk logo
-                    height: 40,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white, // Warna background di dalam lingkaran (opsional)
-                      border: Border.all(
-                        color: AppColors.aiGreen, // Warna garis tepi (border)
-                        width: 2.5, // Ketebalan border
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Text('Insend AI',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textOnPrimary)),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Padding(
-                padding: const EdgeInsets.only(left: 20),
-                child: Text(
-                  'Tanya resep, upload foto bahan, dapatkan ide masak',
-                  style: TextStyle(fontSize: 11, color: AppColors.textOnPrimary.withValues(alpha: 0.5)),
+              Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                  border: Border.all(color: AppColors.accent, width: 3),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.accent.withValues(alpha: 0.5),
+                      blurRadius: 10,
+                      spreadRadius: 2,
+                    )
+                  ],
                 ),
+                child: const Center(
+                  child: Text('👨‍🍳', style: TextStyle(fontSize: 24)),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Chef AI InSend',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textOnPrimary),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.aiGreen,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Online - Siap bantu masak',
+                        style: TextStyle(fontSize: 12, color: AppColors.textOnPrimary.withValues(alpha: 0.7)),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
@@ -187,7 +249,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
   Widget _buildChat() {
     return ListView.builder(
       controller: _scrollCtrl,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       itemCount: _messages.length + (_sending ? 1 : 0),
       itemBuilder: (_, i) {
         if (i == _messages.length) return _buildTypingIndicator();
@@ -201,67 +263,75 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   Widget _buildAiBubble(AiMessage msg, {bool showSuggestions = false}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Avatar
           Container(
-            width: 30,
-            height: 30,
-            decoration: const BoxDecoration(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.primary,
+              color: Colors.white,
+              border: Border.all(color: AppColors.cardBorder),
             ),
-            child: Center(
-              child: Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.aiGreen, width: 2),
-                ),
-              ),
-            ),
+            child: const Center(child: Text('👨‍🍳', style: TextStyle(fontSize: 18))),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: Colors.white,
                     borderRadius: const BorderRadius.only(
-                      topRight: Radius.circular(14),
-                      bottomLeft: Radius.circular(14),
-                      bottomRight: Radius.circular(14),
+                      topRight: Radius.circular(20),
+                      bottomLeft: Radius.circular(20),
+                      bottomRight: Radius.circular(20),
                     ),
-                    border: Border.all(color: AppColors.cardBorder, width: 0.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.02),
+                        blurRadius: 5,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                    border: Border.all(color: AppColors.cardBorder.withValues(alpha: 0.5)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(msg.content,
-                          style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary, height: 1.5)),
+                          style: const TextStyle(fontSize: 14, color: AppColors.textPrimary, height: 1.5)),
                       if (showSuggestions) ...[
+                        const SizedBox(height: 16),
+                        const Text('Coba tanyakan:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary)),
                         const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: _suggestions
                               .map((s) => GestureDetector(
-                                    onTap: () => _sendMessage(s),
+                                    onTap: () => _sendMessage(s['text']!),
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                      margin: const EdgeInsets.only(bottom: 8),
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                       decoration: BoxDecoration(
-                                        color: AppColors.aiBubbleBg,
+                                        color: AppColors.accent.withValues(alpha: 0.2),
                                         borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(color: AppColors.aiChipBorder, width: 0.5),
+                                        border: Border.all(color: AppColors.accent.withValues(alpha: 0.5)),
                                       ),
-                                      child: Text(s,
-                                          style: const TextStyle(fontSize: 10, color: AppColors.aiBubbleFg)),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(s['icon']!, style: const TextStyle(fontSize: 14)),
+                                          const SizedBox(width: 8),
+                                          Text(s['text']!,
+                                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary)),
+                                        ],
+                                      ),
                                     ),
                                   ))
                               .toList(),
@@ -271,7 +341,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   ),
                 ),
                 // Recipe cards
-                ...msg.recipeCards.map((r) => AiRecipeCard(recipe: r)),
+                ...msg.recipeCards.map((r) => Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: AiRecipeCard(recipe: r),
+                    )),
               ],
             ),
           ),
@@ -282,7 +355,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   Widget _buildUserBubble(AiMessage msg) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
@@ -292,30 +365,40 @@ class _AiChatScreenState extends State<AiChatScreen> {
               children: [
                 if (msg.imageUrl != null)
                   Container(
-                    margin: const EdgeInsets.only(bottom: 4),
-                    width: 140,
-                    height: 100,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    width: 200,
+                    height: 150,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 5, offset: const Offset(0, 2))
+                      ],
                       image: DecorationImage(
-                        image: FileImage(File(msg.imageUrl!)),
+                        image: NetworkImage(msg.imageUrl!),
                         fit: BoxFit.cover,
                       ),
                     ),
                   ),
                 if (msg.content.isNotEmpty)
                   Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: const BoxDecoration(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
                       color: AppColors.primary,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(14),
-                        topRight: Radius.circular(14),
-                        bottomLeft: Radius.circular(14),
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(20),
+                        topRight: Radius.circular(20),
+                        bottomLeft: Radius.circular(20),
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
                     child: Text(msg.content,
-                        style: const TextStyle(fontSize: 12.5, color: AppColors.textOnPrimary, height: 1.5)),
+                        style: const TextStyle(fontSize: 14, color: Colors.white, height: 1.5)),
                   ),
               ],
             ),
@@ -327,46 +410,38 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   Widget _buildTypingIndicator() {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 30,
-            height: 30,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.primary,
-            ),
-            child: Center(
-              child: Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.aiGreen, width: 2),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.all(14),
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              shape: BoxShape.circle,
+              color: Colors.white,
+              border: Border.all(color: AppColors.cardBorder),
+            ),
+            child: const Center(child: Text('👨‍🍳', style: TextStyle(fontSize: 18))),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
               borderRadius: const BorderRadius.only(
-                topRight: Radius.circular(14),
-                bottomLeft: Radius.circular(14),
-                bottomRight: Radius.circular(14),
+                topRight: Radius.circular(20),
+                bottomLeft: Radius.circular(20),
+                bottomRight: Radius.circular(20),
               ),
-              border: Border.all(color: AppColors.cardBorder, width: 0.5),
+              border: Border.all(color: AppColors.cardBorder.withValues(alpha: 0.5)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: List.generate(
                 3,
                 (i) => Padding(
-                  padding: EdgeInsets.only(left: i > 0 ? 4 : 0),
+                  padding: EdgeInsets.only(left: i > 0 ? 6 : 0),
                   child: _DotAnimation(delay: i * 200),
                 ),
               ),
@@ -379,22 +454,42 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   Widget _buildImagePreview() {
     return Container(
-      color: AppColors.primary.withValues(alpha: 0.05),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.file(_pickedImage!, width: 50, height: 50, fit: BoxFit.cover),
+            borderRadius: BorderRadius.circular(10),
+            child: kIsWeb
+                ? Container(
+                    width: 60, height: 60,
+                    color: AppColors.background,
+                    child: const Icon(Icons.image, color: AppColors.textSecondary),
+                  )
+                : Image.network(
+                    _pickedImage?.path ?? '',
+                    width: 60, height: 60, fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 60, height: 60, color: AppColors.background,
+                      child: const Icon(Icons.image),
+                    ),
+                  ),
           ),
-          const SizedBox(width: 10),
-          const Expanded(
-            child: Text('Foto siap dikirim',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Foto siap dikirim',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                Text('AI akan mendeteksi bahan di foto', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              ],
+            ),
           ),
-          GestureDetector(
-            onTap: () => setState(() => _pickedImage = null),
-            child: const Icon(Icons.close, size: 18, color: AppColors.textSecondary),
+          IconButton(
+            onPressed: () => setState(() => _pickedImage = null),
+            icon: const Icon(Icons.close, color: AppColors.textSecondary),
+            style: IconButton.styleFrom(backgroundColor: AppColors.background),
           ),
         ],
       ),
@@ -403,59 +498,72 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   Widget _buildInputBar() {
     return Container(
-      color: AppColors.primary,
-      padding: EdgeInsets.fromLTRB(14, 10, 14, MediaQuery.of(context).padding.bottom + 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, -5),
+          ),
+        ],
+      ),
+      padding: EdgeInsets.fromLTRB(16, 12, 16, MediaQuery.of(context).padding.bottom + 12),
       child: Row(
         children: [
           // Image button
           GestureDetector(
             onTap: _pickImage,
             child: Container(
-              width: 34,
-              height: 34,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
-                color: AppColors.primaryLight,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.accent.withValues(alpha: 0.2)),
+                color: AppColors.background,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.cardBorder),
               ),
-              child: Icon(Icons.camera_alt_outlined,
-                  size: 18, color: AppColors.textOnPrimary.withValues(alpha: 0.6)),
+              child: const Icon(Icons.add_a_photo_outlined,
+                  size: 20, color: AppColors.primary),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           // Text field
           Expanded(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              height: 48,
               decoration: BoxDecoration(
-                color: AppColors.primaryLight,
-                borderRadius: BorderRadius.circular(20),
+                color: AppColors.background,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppColors.cardBorder.withValues(alpha: 0.5)),
               ),
-              child: TextField(
-                controller: _messageCtrl,
-                style: const TextStyle(fontSize: 13, color: AppColors.textOnPrimary),
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  hintText: 'Ketik pesan atau upload foto…',
-                  hintStyle: TextStyle(fontSize: 12, color: AppColors.textOnPrimary.withValues(alpha: 0.4)),
+              child: Center(
+                child: TextField(
+                  controller: _messageCtrl,
+                  style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    isDense: true,
+                    hintText: 'Tanya resep masakan...',
+                    hintStyle: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                  ),
+                  onSubmitted: (v) => _sendMessage(v),
                 ),
-                onSubmitted: (v) => _sendMessage(v),
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           // Send button
           GestureDetector(
             onTap: () => _sendMessage(_messageCtrl.text),
             child: Container(
-              width: 38,
-              height: 38,
+              width: 48,
+              height: 48,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.accent,
+                color: AppColors.primary,
               ),
-              child: const Icon(Icons.send_rounded, size: 18, color: AppColors.primary),
+              child: const Icon(Icons.send_rounded, size: 20, color: Colors.white),
             ),
           ),
         ],
@@ -505,14 +613,15 @@ class _DotAnimationState extends State<_DotAnimation>
       builder: (_, child) => Opacity(
         opacity: _anim.value,
         child: Container(
-          width: 7,
-          height: 7,
+          width: 8,
+          height: 8,
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.textSecondary,
+            color: AppColors.primary,
           ),
         ),
       ),
     );
   }
 }
+

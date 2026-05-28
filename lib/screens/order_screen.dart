@@ -17,31 +17,6 @@ class _OrderScreenState extends State<OrderScreen> {
   int _selectedTab = 0;
   final _tabs = ['Aktif', 'Selesai', 'Dibatalkan'];
 
-  final List<Order> _demoOrders = [
-    Order(
-      id: '1',
-      orderNumber: '#INS-20240419',
-      status: 'shipped',
-      items: [OrderItem(productId: '1', name: 'Wortel organik', quantity: 2, price: 8500, emoji: '🥕')],
-      totalPrice: 78500,
-      createdAt: '19 Apr 2024',
-      trackingSteps: [
-        TrackingStep(label: 'Pesanan dikonfirmasi', time: '19 Apr · 09:15', status: 'done'),
-        TrackingStep(label: 'Diproses penjual', time: '19 Apr · 10:30', status: 'done'),
-        TrackingStep(label: 'Dalam pengiriman', time: '19 Apr · 11:45', status: 'active'),
-        TrackingStep(label: 'Diterima', time: 'Estimasi 13:00', status: 'pending'),
-      ],
-    ),
-    Order(
-      id: '2',
-      orderNumber: '#INS-20240415',
-      status: 'processing',
-      items: [OrderItem(productId: '2', name: 'Ayam potong segar', quantity: 1, price: 45000, emoji: '🍗')],
-      totalPrice: 52000,
-      createdAt: '15 Apr 2024',
-    ),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -53,12 +28,12 @@ class _OrderScreenState extends State<OrderScreen> {
       final orders = await _service.getOrders();
       if (mounted) {
         setState(() {
-          _orders = orders.isNotEmpty ? orders : _demoOrders;
+          _orders = orders;
           _loading = false;
         });
       }
     } catch (_) {
-      if (mounted) setState(() { _orders = _demoOrders; _loading = false; });
+      if (mounted) setState(() { _orders = []; _loading = false; });
     }
   }
 
@@ -72,18 +47,42 @@ class _OrderScreenState extends State<OrderScreen> {
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      children: [
-                        // Tracking section (first order)
-                        if (_orders.isNotEmpty && _orders[0].trackingSteps.isNotEmpty)
-                          _buildTracking(_orders[0]),
-                        // Order cards
-                        ..._orders.map((o) => _buildOrderCard(o)),
-                      ],
-                    ),
-                  ),
+                : _orders.isEmpty
+                    ? _buildEmptyState()
+                    : SingleChildScrollView(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            // Tracking section (first order)
+                            if (_orders.isNotEmpty && _orders[0].trackingSteps.isNotEmpty)
+                              _buildTracking(_orders[0]),
+                            // Order cards
+                            ..._orders.map((o) => _buildOrderCard(o)),
+                          ],
+                        ),
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text('📦', style: TextStyle(fontSize: 64)),
+          const SizedBox(height: 16),
+          const Text(
+            'Belum ada pesanan',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Yuk mulai belanja produk\nsegar dari petani lokal!',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
         ],
       ),

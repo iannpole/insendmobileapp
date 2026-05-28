@@ -13,7 +13,7 @@ class AuthService {
       data: {'email': email, 'password': password},
     );
     final token = response.data['token'] ?? response.data['access_token'];
-    await StorageService.saveToken(token);
+    if (token != null) await StorageService.saveToken(token);
     return response.data;
   }
 
@@ -32,20 +32,41 @@ class AuthService {
         'email': email,
         'password': password,
         'password_confirmation': passwordConfirmation,
-        'phone': phone,
-        'address': address,
+        if (phone != null) 'phone': phone,
+        if (address != null) 'address': address,
       },
     );
     final token = response.data['token'] ?? response.data['access_token'];
-    if (token != null) {
-      await StorageService.saveToken(token);
-    }
+    if (token != null) await StorageService.saveToken(token);
+    return response.data;
+  }
+
+  /// Social login — sends the provider's ID token to our backend.
+  /// The backend verifies it and returns our own JWT.
+  Future<Map<String, dynamic>> socialLogin({
+    required String provider,   // 'google' | 'apple'
+    required String idToken,    // token from Google/Apple SDK
+    String? name,
+    String? email,
+  }) async {
+    final response = await _dio.post(
+      ApiConstants.socialLogin,
+      data: {
+        'provider': provider,
+        'token': idToken,
+        if (name != null) 'name': name,
+        if (email != null) 'email': email,
+      },
+    );
+    final token = response.data['token'] ?? response.data['access_token'];
+    if (token != null) await StorageService.saveToken(token);
     return response.data;
   }
 
   Future<User> me() async {
     final response = await _dio.get(ApiConstants.me);
-    final userData = response.data['data'] ?? response.data['user'] ?? response.data;
+    final userData =
+        response.data['data'] ?? response.data['user'] ?? response.data;
     return User.fromJson(userData);
   }
 

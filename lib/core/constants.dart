@@ -45,13 +45,14 @@ class AppColors {
 
 class ApiConstants {
   // Android emulator → localhost. Change for physical device.
-  static const String baseUrl = 'http://192.168.1.14:8000/api';
+  static const String baseUrl = 'http://localhost:8000/api';
 
   // Auth
   static const String login = '/auth/login';
   static const String register = '/auth/register';
   static const String logout = '/auth/logout';
   static const String me = '/auth/me';
+  static const String socialLogin = '/auth/social-login'; // POST: {provider, token, name, email}
 
   // Products
   static const String products = '/products';
@@ -66,4 +67,11 @@ class ApiConstants {
   static const String aiChat = '/ai/chat';
   static const String aiGenerateRecipe = '/ai/generate-recipe';
   static const String aiConversations = '/ai/conversations';
+
+  // Blog
+  static const String blog = '/blog';
+  static const String blogSidebar = '/blog/sidebar';
+
+  // Profile
+  static const String profile = '/profile';
 }
