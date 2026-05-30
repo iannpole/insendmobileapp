@@ -266,7 +266,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             const SizedBox(height: 20),
 
             // Summary
-            Consumer<CartProvider>(builder: (_, cart, __) {
+            Consumer<CartProvider>(builder: (_, cart, _) {
               return Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.cardBorder, width: 0.5)),

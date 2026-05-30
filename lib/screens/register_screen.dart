@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/constants.dart';
 import '../providers/auth_provider.dart';
+import 'otp_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -62,18 +63,19 @@ class _RegisterScreenState extends State<RegisterScreen>
       passwordConfirmation: _confirmCtrl.text,
       phone: _phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim(),
     );
-    if (!ok && mounted && auth.error != null) _showError(auth.error!);
+    if (ok && mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => OtpScreen(email: _emailCtrl.text.trim())),
+      );
+    } else if (mounted && auth.error != null) {
+      _showError(auth.error!);
+    }
   }
 
   Future<void> _googleRegister() async {
     final auth = context.read<AuthProvider>();
     final ok = await auth.loginWithGoogle();
-    if (!ok && mounted && auth.error != null) _showError(auth.error!);
-  }
-
-  Future<void> _appleRegister() async {
-    final auth = context.read<AuthProvider>();
-    final ok = await auth.loginWithApple();
     if (!ok && mounted && auth.error != null) _showError(auth.error!);
   }
 
@@ -151,15 +153,6 @@ class _RegisterScreenState extends State<RegisterScreen>
                             onTap: auth.isLoading ? null : _googleRegister,
                             icon: _googleIcon(),
                             label: 'Google',
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _socialBtn(
-                            onTap: auth.isLoading ? null : _appleRegister,
-                            icon: const Icon(Icons.apple,
-                                size: 22, color: Colors.black),
-                            label: 'Apple',
                           ),
                         ),
                       ],

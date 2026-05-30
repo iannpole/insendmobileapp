@@ -469,7 +469,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 : Image.network(
                     _pickedImage?.path ?? '',
                     width: 60, height: 60, fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       width: 60, height: 60, color: AppColors.background,
                       child: const Icon(Icons.image),
                     ),

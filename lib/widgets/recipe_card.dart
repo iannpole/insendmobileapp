@@ -107,13 +107,13 @@ class _RecipeCardState extends State<RecipeCard>
                               fit: BoxFit.cover,
                               width: double.infinity,
                               height: double.infinity,
-                              placeholder: (_, __) => Center(
+                              placeholder: (_, _) => Center(
                                 child: Text(
                                   recipe.emoji ?? '🍽',
                                   style: const TextStyle(fontSize: 30),
                                 ),
                               ),
-                              errorWidget: (_, __, ___) => Center(
+                              errorWidget: (_, _, _) => Center(
                                 child: Text(
                                   recipe.emoji ?? '🍽',
                                   style: const TextStyle(fontSize: 30),

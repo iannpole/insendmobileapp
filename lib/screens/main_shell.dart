@@ -5,10 +5,10 @@ import '../providers/cart_provider.dart';
 import 'home_screen.dart';
 import 'market_screen.dart';
 import 'recipe_screen.dart';
-import 'blog_screen.dart';
 import 'profile_screen.dart';
 import 'cart_screen.dart';
-
+import 'ai_chat_screen.dart';
+import 'order_screen.dart';
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -23,16 +23,65 @@ class _MainShellState extends State<MainShell> {
     HomeScreen(),
     MarketScreen(),
     RecipeScreen(),
-    BlogScreen(),
+    OrderScreen(),
     ProfileScreen(),
   ];
+
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
+      body: _isLoading 
+          ? _buildLoadingScreen()
+          : IndexedStack(
+              index: _currentIndex,
+              children: _screens,
+            ),
+      floatingActionButton: _isLoading ? null : Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          // Cart FAB
+          Consumer<CartProvider>(
+            builder: (context, cart, child) {
+              if (cart.itemCount == 0) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: FloatingActionButton.extended(
+                  heroTag: 'cartFab',
+                  onPressed: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const CartScreen()));
+                  },
+                  backgroundColor: AppColors.primary,
+                  icon: const Icon(Icons.shopping_cart, color: AppColors.accent),
+                  label: Text('${cart.itemCount} Item • Rp ${_fmt(cart.totalAmount)}', style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.bold)),
+                ),
+              );
+            },
+          ),
+          // AI Chat FAB
+          FloatingActionButton(
+            heroTag: 'aiFab',
+            onPressed: () {
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const AiChatScreen()));
+            },
+            backgroundColor: AppColors.accent,
+            child: const Icon(Icons.auto_awesome, color: Colors.white),
+          ),
+        ],
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -53,13 +102,53 @@ class _MainShellState extends State<MainShell> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _navItem(0, Icons.home_outlined, Icons.home, 'Beranda'),
-                _navItem(1, Icons.shopping_bag_outlined, Icons.shopping_bag, 'Belanja'),
+                _navItem(1, Icons.shopping_bag_outlined, Icons.shopping_bag, 'Shop'),
                 _cartNavItem(),
-                _navItem(3, Icons.article_outlined, Icons.article, 'Blog'),
-                _navItem(4, Icons.person_outline, Icons.person, 'Profil'),
+                _navItem(3, Icons.receipt_long_outlined, Icons.receipt_long, 'Pemesanan'),
+                _navItem(4, Icons.menu, Icons.menu, 'Menu'),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLoadingScreen() {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        image: DecorationImage(
+          image: const NetworkImage('https://images.unsplash.com/photo-1616401784845-180882ba9ba8?auto=format&fit=crop&q=80&w=800'),
+          fit: BoxFit.cover,
+          colorFilter: ColorFilter.mode(AppColors.primary.withValues(alpha: 0.8), BlendMode.darken),
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: AppColors.accent.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.eco, size: 48, color: AppColors.accent),
+            ),
+            const SizedBox(height: 24),
+            const CircularProgressIndicator(color: AppColors.accent),
+            const SizedBox(height: 16),
+            const Text(
+              'Memuat Halaman...',
+              style: TextStyle(
+                color: AppColors.accent,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -79,7 +168,7 @@ class _MainShellState extends State<MainShell> {
             Icon(
               isActive ? activeIcon : icon,
               size: 22,
-              color: isActive ? AppColors.accent : AppColors.textOnPrimary.withValues(alpha: 0.4),
+              color: index == 4 ? Colors.white : (isActive ? AppColors.accent : AppColors.textOnPrimary.withValues(alpha: 0.4)),
             ),
             const SizedBox(height: 3),
             Text(
@@ -122,7 +211,7 @@ class _MainShellState extends State<MainShell> {
                 ),
                 // Cart badge
                 Consumer<CartProvider>(
-                  builder: (_, cart, __) {
+                  builder: (_, cart, _) {
                     if (cart.itemCount == 0) return const SizedBox.shrink();
                     return Positioned(
                       top: -6,
@@ -156,5 +245,15 @@ class _MainShellState extends State<MainShell> {
         ),
       ),
     );
+  }
+
+  String _fmt(double v) {
+    final s = v.toStringAsFixed(0);
+    final buf = StringBuffer();
+    for (int i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) buf.write('.');
+      buf.write(s[i]);
+    }
+    return buf.toString();
   }
 }

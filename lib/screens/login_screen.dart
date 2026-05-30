@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/constants.dart';
 import '../providers/auth_provider.dart';
+import 'reset_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -58,12 +59,6 @@ class _LoginScreenState extends State<LoginScreen>
   Future<void> _googleLogin() async {
     final auth = context.read<AuthProvider>();
     final ok = await auth.loginWithGoogle();
-    if (!ok && mounted && auth.error != null) _showError(auth.error!);
-  }
-
-  Future<void> _appleLogin() async {
-    final auth = context.read<AuthProvider>();
-    final ok = await auth.loginWithApple();
     if (!ok && mounted && auth.error != null) _showError(auth.error!);
   }
 
@@ -131,7 +126,7 @@ class _LoginScreenState extends State<LoginScreen>
                     'assets/images/farmer_bg.png',
                     fit: BoxFit.cover,
                     width: double.infinity,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       color: AppColors.primaryLight,
                       child: const Center(
                         child: Text('🌾', style: TextStyle(fontSize: 80)),
@@ -212,6 +207,19 @@ class _LoginScreenState extends State<LoginScreen>
                                     validator: (v) =>
                                         v == null || v.length < 6 ? 'Minimal 6 karakter' : null,
                                   ),
+                                  const SizedBox(height: 8),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(builder: (_) => const ResetPasswordScreen()),
+                                        );
+                                      },
+                                      child: const Text('Lupa Password?', style: TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.bold)),
+                                    ),
+                                  ),
                                   const SizedBox(height: 16),
                                   SizedBox(
                                     width: double.infinity,
@@ -268,15 +276,6 @@ class _LoginScreenState extends State<LoginScreen>
                           onTap: auth.isLoading ? null : _googleLogin,
                           icon: _googleIcon(),
                           label: 'Google',
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      // Apple
-                      Expanded(
-                        child: _socialBtn(
-                          onTap: auth.isLoading ? null : _appleLogin,
-                          icon: const Icon(Icons.apple, size: 22, color: Colors.black),
-                          label: 'Apple',
                         ),
                       ),
                     ],

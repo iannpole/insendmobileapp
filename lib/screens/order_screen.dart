@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/constants.dart';
 import '../models/order.dart';
 import '../services/order_service.dart';
+import 'order_detail_screen.dart';
 
 class OrderScreen extends StatefulWidget {
   const OrderScreen({super.key});
@@ -57,7 +58,12 @@ class _OrderScreenState extends State<OrderScreen> {
                             if (_orders.isNotEmpty && _orders[0].trackingSteps.isNotEmpty)
                               _buildTracking(_orders[0]),
                             // Order cards
-                            ..._orders.map((o) => _buildOrderCard(o)),
+                            ..._orders.where((o) {
+                              if (_selectedTab == 0) return o.status == 'pending' || o.status == 'processing' || o.status == 'shipped' || o.status == 'active';
+                              if (_selectedTab == 1) return o.status == 'completed' || o.status == 'done' || o.status == 'selesai';
+                              if (_selectedTab == 2) return o.status == 'cancelled' || o.status == 'dibatalkan';
+                              return true;
+                            }).map((o) => _buildOrderCard(o)),
                           ],
                         ),
                       ),
@@ -224,7 +230,18 @@ class _OrderScreenState extends State<OrderScreen> {
   }
 
   Widget _buildOrderCard(Order order) {
-    return Container(
+    return GestureDetector(
+      onTap: () async {
+        final result = await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => OrderDetailScreen(order: order)),
+        );
+        if (result == true) {
+          setState(() => _loading = true);
+          _load();
+        }
+      },
+      child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -302,6 +319,7 @@ class _OrderScreenState extends State<OrderScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

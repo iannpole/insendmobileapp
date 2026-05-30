@@ -45,11 +45,15 @@ class OrderService {
         'payment_method': paymentMethod,
         'delivery_fee': deliveryFee,
         'discount_amount': discountAmount,
-        if (promoCode != null) 'promo_code': promoCode,
-        if (notes != null) 'notes': notes,
+        'promo_code': ?promoCode,
+        'notes': ?notes,
       },
     );
     final data = response.data['data'] ?? response.data;
     return Order.fromJson(data);
+  }
+
+  Future<void> cancelOrder(String id) async {
+    await _dio.delete('${ApiConstants.orders}/$id');
   }
 }

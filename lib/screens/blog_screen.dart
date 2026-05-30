@@ -168,7 +168,7 @@ class _BlogScreenState extends State<BlogScreen> {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: _posts.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (_, i) {
         final post = _posts[i];
         final imgUrl = _getImageUrl(post.image);
@@ -194,7 +194,7 @@ class _BlogScreenState extends State<BlogScreen> {
                     height: 160,
                     width: double.infinity,
                     child: imgUrl.isNotEmpty
-                        ? CachedNetworkImage(imageUrl: imgUrl, fit: BoxFit.cover, errorWidget: (_, __, ___) => _imgPlaceholder())
+                        ? CachedNetworkImage(imageUrl: imgUrl, fit: BoxFit.cover, errorWidget: (_, _, _) => _imgPlaceholder())
                         : _imgPlaceholder(),
                   ),
                 ),
@@ -244,7 +244,7 @@ class _BlogScreenState extends State<BlogScreen> {
             SizedBox(
               height: 220,
               width: double.infinity,
-              child: CachedNetworkImage(imageUrl: imgUrl, fit: BoxFit.cover, errorWidget: (_, __, ___) => _imgPlaceholder()),
+              child: CachedNetworkImage(imageUrl: imgUrl, fit: BoxFit.cover, errorWidget: (_, _, _) => _imgPlaceholder()),
             ),
           Padding(
             padding: const EdgeInsets.all(18),

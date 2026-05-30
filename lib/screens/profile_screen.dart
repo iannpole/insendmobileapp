@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../core/constants.dart';
 import '../core/api_client.dart';
 import '../providers/auth_provider.dart';
+import 'order_screen.dart';
+import 'blog_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -70,6 +72,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             slivers: [
               // Header
               SliverToBoxAdapter(child: _buildProfileHeader(auth)),
+              // Menu
+              SliverToBoxAdapter(child: _buildMenu()),
               // Form
               SliverToBoxAdapter(child: _buildEditForm()),
               // Actions
@@ -156,6 +160,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildMenu() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.cardBorder, width: 0.5),
+        ),
+        child: Column(
+          children: [
+            _menuItem(
+              icon: Icons.receipt_long_outlined,
+              label: 'Riwayat Pesanan',
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const OrderScreen()));
+              },
+            ),
+            const Divider(height: 1, color: AppColors.cardBorder),
+            _menuItem(
+              icon: Icons.article_outlined,
+              label: 'Blog',
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const BlogScreen()));
+              },
+            ),
+            const Divider(height: 1, color: AppColors.cardBorder),
+            _menuItem(
+              icon: Icons.favorite_border,
+              label: 'Produk Favorit',
+              onTap: () {},
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _menuItem({required IconData icon, required String label, required VoidCallback onTap}) {
+    return ListTile(
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: AppColors.primaryLight,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(icon, size: 20, color: AppColors.primary),
+      ),
+      title: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+      trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.textSecondary),
+      onTap: onTap,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     );
   }
 

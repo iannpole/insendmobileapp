@@ -156,7 +156,7 @@ class AuthProvider extends ChangeNotifier {
         phone: phone,
         address: address,
       );
-      _user = await _authService.me();
+      // _user is NOT set here. OTP flow will call loadUser() when done.
       _isLoading = false;
       notifyListeners();
       return true;

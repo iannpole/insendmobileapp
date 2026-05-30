@@ -44,8 +44,8 @@ class AppColors {
 }
 
 class ApiConstants {
-  // Android emulator → localhost. Change for physical device.
-  static const String baseUrl = 'http://localhost:8000/api';
+  // Android emulator → 10.0.2.2. Change for physical device.
+  static const String baseUrl = 'http://10.0.2.2:8000/api';
 
   // Auth
   static const String login = '/auth/login';

@@ -93,7 +93,6 @@ class _ProductCardState extends State<ProductCard>
         children: [
           // Image section with discount badge
           Expanded(
-            flex: 3,
             child: Stack(
               children: [
                 // Product image
@@ -113,13 +112,13 @@ class _ProductCardState extends State<ProductCard>
                             fit: BoxFit.cover,
                             width: double.infinity,
                             height: double.infinity,
-                            placeholder: (_, __) => Center(
+                            placeholder: (_, _) => Center(
                               child: Text(
                                 product.emoji ?? '🛒',
                                 style: const TextStyle(fontSize: 36),
                               ),
                             ),
-                            errorWidget: (_, __, ___) => Center(
+                            errorWidget: (_, _, _) => Center(
                               child: Text(
                                 product.emoji ?? '🛒',
                                 style: const TextStyle(fontSize: 36),
@@ -170,14 +169,12 @@ class _ProductCardState extends State<ProductCard>
           ),
 
           // Body
-          Expanded(
-            flex: 2,
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Category tag
+          Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Category tag
                   if (product.categorySlug != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 2),
@@ -194,30 +191,37 @@ class _ProductCardState extends State<ProductCard>
                     ),
 
                   // Product name
-                  Text(
-                    product.name,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        product.name,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (product.unit != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            product.unit!,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: AppColors.textSecondary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
                   ),
 
-                  if (product.unit != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        product.unit!,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-
-                  const Spacer(),
+                  const SizedBox(height: 8),
 
                   // Price row
                   Row(
@@ -268,7 +272,6 @@ class _ProductCardState extends State<ProductCard>
                     ],
                   ),
                 ],
-              ),
             ),
           ),
         ],

@@ -32,8 +32,8 @@ class AuthService {
         'email': email,
         'password': password,
         'password_confirmation': passwordConfirmation,
-        if (phone != null) 'phone': phone,
-        if (address != null) 'address': address,
+        'phone': ?phone,
+        'address': ?address,
       },
     );
     final token = response.data['token'] ?? response.data['access_token'];
@@ -54,8 +54,8 @@ class AuthService {
       data: {
         'provider': provider,
         'token': idToken,
-        if (name != null) 'name': name,
-        if (email != null) 'email': email,
+        'name': ?name,
+        'email': ?email,
       },
     );
     final token = response.data['token'] ?? response.data['access_token'];

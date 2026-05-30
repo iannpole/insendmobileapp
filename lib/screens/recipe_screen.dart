@@ -4,6 +4,7 @@ import '../core/constants.dart';
 import '../models/recipe.dart';
 import '../services/recipe_service.dart';
 import '../widgets/recipe_card.dart';
+import 'recipe_detail_screen.dart';
 
 class RecipeScreen extends StatefulWidget {
   const RecipeScreen({super.key});
@@ -17,7 +18,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
   List<Recipe> _recipes = [];
   bool _loading = true;
   int _selectedTab = 0;
-  final _tabs = ['Semua', 'Manual', 'AI Generated', 'Tersimpan'];
+  final _tabs = ['AI Generated', 'Tersimpan'];
 
   final List<Recipe> _demoRecipes = [
     Recipe(id: '0', title: 'Soto ayam kuah bening ala Insend AI', cookTime: 45, servings: 4, difficulty: 'Mudah', category: 'Makan siang', emoji: '🍲', isAiGenerated: true),
@@ -36,7 +37,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
   Future<void> _load() async {
     try {
       final recipes = await _service.getRecipes(
-        aiGenerated: _selectedTab == 2 ? true : null,
+        aiGenerated: _selectedTab == 0 ? true : null, // AI Generated
       );
       if (mounted) {
         setState(() {
@@ -86,6 +87,12 @@ class _RecipeScreenState extends State<RecipeScreen> {
                           itemBuilder: (_, i) => RecipeCard(
                             recipe: popular[i],
                             animationIndex: i,
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => RecipeDetailScreen(recipe: popular[i])),
+                              );
+                            },
                           ),
                         ),
                       ],
@@ -99,7 +106,14 @@ class _RecipeScreenState extends State<RecipeScreen> {
 
   Widget _buildHeader() {
     return Container(
-      color: AppColors.primary,
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        image: DecorationImage(
+          image: const NetworkImage('https://images.unsplash.com/photo-1574484284002-952d92456975?auto=format&fit=crop&q=80&w=800'),
+          fit: BoxFit.cover,
+          colorFilter: ColorFilter.mode(AppColors.primary.withValues(alpha: 0.85), BlendMode.srcOver),
+        ),
+      ),
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -154,6 +168,18 @@ class _RecipeScreenState extends State<RecipeScreen> {
   }
 
   Widget _buildFeatured(Recipe recipe) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => RecipeDetailScreen(recipe: recipe)),
+        );
+      },
+      child: _buildFeaturedContent(recipe),
+    );
+  }
+
+  Widget _buildFeaturedContent(Recipe recipe) {
     final hasImage = recipe.resolvedImageUrl != null &&
         recipe.resolvedImageUrl!.isNotEmpty;
 
@@ -187,10 +213,10 @@ class _RecipeScreenState extends State<RecipeScreen> {
                       fit: BoxFit.cover,
                       width: double.infinity,
                       height: double.infinity,
-                      placeholder: (_, __) => Center(
+                      placeholder: (_, _) => Center(
                         child: Text(recipe.emoji ?? '🍽', style: const TextStyle(fontSize: 50)),
                       ),
-                      errorWidget: (_, __, ___) => Center(
+                      errorWidget: (_, _, _) => Center(
                         child: Text(recipe.emoji ?? '🍽', style: const TextStyle(fontSize: 50)),
                       ),
                     )

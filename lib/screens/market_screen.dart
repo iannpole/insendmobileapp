@@ -6,8 +6,7 @@ import '../services/product_service.dart';
 import '../services/location_service.dart';
 import '../providers/cart_provider.dart';
 import '../widgets/product_card.dart';
-import 'product_detail_screen.dart'; 
-import 'cart_screen.dart';
+import 'product_detail_screen.dart';
 
 class MarketScreen extends StatefulWidget {
   const MarketScreen({super.key});
@@ -27,14 +26,14 @@ class _MarketScreenState extends State<MarketScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
 
   final List<Map<String, dynamic>> _filters = [
-    {'name': 'Semua', 'emoji': '🛒'},
-    {'name': 'Sayuran', 'emoji': '🥬'},
-    {'name': 'Buah', 'emoji': '🍎'},
-    {'name': 'Daging', 'emoji': '🥩'},
-    {'name': 'Seafood', 'emoji': '🐟'},
-    {'name': 'Bumbu', 'emoji': '🌶️'},
-    {'name': 'Susu & Telur', 'emoji': '🥛'},
-    {'name': 'Camilan', 'emoji': '🍪'},
+    {'name': 'Semua', 'icon': Icons.dashboard_rounded},
+    {'name': 'Sayuran', 'icon': Icons.eco_rounded},
+    {'name': 'Buah', 'icon': Icons.apple},
+    {'name': 'Daging', 'icon': Icons.set_meal_rounded},
+    {'name': 'Seafood', 'icon': Icons.waves_rounded},
+    {'name': 'Bumbu', 'icon': Icons.local_fire_department_rounded},
+    {'name': 'Susu & Telur', 'icon': Icons.egg_rounded},
+    {'name': 'Camilan', 'icon': Icons.cookie_rounded},
   ];
 
   @override
@@ -76,152 +75,6 @@ class _MarketScreenState extends State<MarketScreen> {
     }
   }
 
-  void _showCartSheet() {
-    // Read cart from the OUTER context (has Provider) before opening the sheet
-    final cart = context.read<CartProvider>();
-    final scaffoldCtx = context; // capture outer scaffold context
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      // useRootNavigator keeps the sheet in the Provider tree
-      useRootNavigator: false,
-      builder: (sheetCtx) {
-        // Re-attach to the outer Provider tree by wrapping with ChangeNotifierProvider.value
-        return ChangeNotifierProvider<CartProvider>.value(
-          value: cart,
-          child: Consumer<CartProvider>(
-            builder: (_, cartData, __) {
-              return Container(
-                height: MediaQuery.of(scaffoldCtx).size.height * 0.7,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                ),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 16),
-                    Container(
-                      width: 40, height: 5,
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text('Keranjang Belanja',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 16),
-                    Expanded(
-                      child: cartData.items.isEmpty
-                          ? const Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text('🛒', style: TextStyle(fontSize: 48)),
-                                  SizedBox(height: 12),
-                                  Text('Keranjang kosong',
-                                      style: TextStyle(color: AppColors.textSecondary)),
-                                ],
-                              ),
-                            )
-                          : ListView.builder(
-                              itemCount: cartData.items.length,
-                              itemBuilder: (_, i) {
-                                final item = cartData.items[i];
-                                return ListTile(
-                                  leading: Text(item.product.emoji ?? '🛒',
-                                      style: const TextStyle(fontSize: 30)),
-                                  title: Text(item.product.name),
-                                  subtitle: Text(
-                                      'Rp ${_fmt(item.product.price)} x ${item.quantity}'),
-                                  trailing: IconButton(
-                                    icon: const Icon(Icons.delete_outline,
-                                        color: Colors.red),
-                                    onPressed: () =>
-                                        cartData.removeProduct(item.product.id),
-                                  ),
-                                );
-                              },
-                            ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.05),
-                            blurRadius: 10,
-                            offset: const Offset(0, -5),
-                          ),
-                        ],
-                      ),
-                      child: SafeArea(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Text('Total Pembayaran',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.textSecondary)),
-                                Text(
-                                  'Rp ${_fmt(cartData.totalAmount)}',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            ElevatedButton(
-                              onPressed: cartData.items.isEmpty
-                                  ? null
-                                  : () {
-                                      Navigator.pop(sheetCtx);
-                                      cartData.clearCart();
-                                      ScaffoldMessenger.of(scaffoldCtx).showSnackBar(
-                                        SnackBar(
-                                          content: const Text('Pesanan berhasil dibuat! 🎉'),
-                                          backgroundColor: AppColors.success,
-                                          behavior: SnackBarBehavior.floating,
-                                          margin: const EdgeInsets.all(16),
-                                          shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(12)),
-                                        ),
-                                      );
-                                    },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: AppColors.accent,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 24, vertical: 14),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
-                              ),
-                              child: const Text('Order Now',
-                                  style: TextStyle(fontWeight: FontWeight.bold)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        );
-      },
-    );
-  }
-
 
   @override
   Widget build(BuildContext context) {
@@ -233,19 +86,6 @@ class _MarketScreenState extends State<MarketScreen> {
           SliverToBoxAdapter(child: _buildCategories()),
           _buildProductGrid(),
         ],
-      ),
-      floatingActionButton: Consumer<CartProvider>(
-        builder: (context, cart, child) {
-          if (cart.itemCount == 0) return const SizedBox.shrink();
-          return FloatingActionButton.extended(
-            onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const CartScreen()));
-            },
-            backgroundColor: AppColors.primary,
-            icon: const Icon(Icons.shopping_cart, color: AppColors.accent),
-            label: Text('${cart.itemCount} Item • Rp ${_fmt(cart.totalAmount)}', style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.bold)),
-          );
-        },
       ),
     );
   }
@@ -396,7 +236,11 @@ class _MarketScreenState extends State<MarketScreen> {
                           border: isSelected ? Border.all(color: AppColors.accent, width: 2) : null,
                         ),
                         child: Center(
-                          child: Text(_filters[i]['emoji'], style: const TextStyle(fontSize: 24)),
+                          child: Icon(
+                            _filters[i]['icon'] as IconData,
+                            size: 24,
+                            color: isSelected ? Colors.white : AppColors.primary,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),

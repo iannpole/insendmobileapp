@@ -1,4 +1,5 @@
 import 'package:location/location.dart';
+import 'package:geocoding/geocoding.dart' as geo;
 
 class LocationService {
   final Location _location = Location();
@@ -6,35 +7,45 @@ class LocationService {
   Future<String> getCurrentLocationString() async {
     bool serviceEnabled;
     PermissionStatus permissionGranted;
+    LocationData locationData;
 
-    // Check if location services are enabled
     serviceEnabled = await _location.serviceEnabled();
     if (!serviceEnabled) {
       serviceEnabled = await _location.requestService();
       if (!serviceEnabled) {
-        return 'Indonesia'; // Default per user request
+        return 'Jakarta, Indonesia'; // fallback
       }
     }
 
-    // Check for permissions
     permissionGranted = await _location.hasPermission();
     if (permissionGranted == PermissionStatus.denied) {
       permissionGranted = await _location.requestPermission();
       if (permissionGranted != PermissionStatus.granted) {
-        return 'Indonesia'; // Default per user request
+        return 'Jakarta, Indonesia'; // fallback
       }
     }
 
+    locationData = await _location.getLocation();
+    
     try {
-      // Get location data
-      // final locationData = await _location.getLocation();
-      // Normally we would use a geocoding package here to turn lat/lng into an address.
-      // E.g. geocoding.placemarkFromCoordinates(locationData.latitude, locationData.longitude)
-      // Since the requirement strictly asks to configure location for Indonesia, we will 
-      // return a localized string for demonstration.
-      return 'Jakarta, Indonesia';
+      if (locationData.latitude != null && locationData.longitude != null) {
+        List<geo.Placemark> placemarks = await geo.placemarkFromCoordinates(
+            locationData.latitude!, locationData.longitude!);
+        if (placemarks.isNotEmpty) {
+          final place = placemarks.first;
+          final locality = place.locality ?? place.subAdministrativeArea ?? place.administrativeArea;
+          if (locality != null && locality.isNotEmpty) {
+            return '$locality, ${place.country ?? "Indonesia"}';
+          }
+        }
+      }
     } catch (e) {
-      return 'Indonesia';
+      // If geocoding fails, format the coordinates
+      if (locationData.latitude != null && locationData.longitude != null) {
+        return '${locationData.latitude!.toStringAsFixed(2)}, ${locationData.longitude!.toStringAsFixed(2)}';
+      }
     }
+
+    return 'Lokasi Aktif';
   }
 }

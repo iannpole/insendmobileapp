@@ -6,6 +6,14 @@ class Order {
   final double totalPrice;
   final String? createdAt;
   final List<TrackingStep> trackingSteps;
+  final String? paymentMethod;
+  final String? paymentStatus;
+  final double? subtotal;
+  final double? deliveryFee;
+  final double? discountAmount;
+  final String? promoCode;
+  final String? notes;
+  final Map<String, dynamic>? shippingAddress;
 
   Order({
     required this.id,
@@ -15,11 +23,19 @@ class Order {
     required this.totalPrice,
     this.createdAt,
     this.trackingSteps = const [],
+    this.paymentMethod,
+    this.paymentStatus,
+    this.subtotal,
+    this.deliveryFee,
+    this.discountAmount,
+    this.promoCode,
+    this.notes,
+    this.shippingAddress,
   });
 
   factory Order.fromJson(Map<String, dynamic> json) {
     return Order(
-      id: json['_id'] ?? json['id'] ?? '',
+      id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
       orderNumber: json['order_number'] ?? json['orderNumber'] ?? '',
       status: json['status'] ?? 'pending',
       items: (json['items'] as List?)
@@ -32,8 +48,18 @@ class Order {
               ?.map((e) => TrackingStep.fromJson(e))
               .toList() ??
           [],
+      paymentMethod: json['payment_method'] ?? json['paymentMethod'],
+      paymentStatus: json['payment_status'] ?? json['paymentStatus'],
+      subtotal: (json['subtotal'] ?? 0).toDouble(),
+      deliveryFee: (json['delivery_fee'] ?? json['deliveryFee'] ?? 0).toDouble(),
+      discountAmount: (json['discount_amount'] ?? json['discountAmount'] ?? 0).toDouble(),
+      promoCode: json['promo_code'] ?? json['promoCode'],
+      notes: json['notes'],
+      shippingAddress: json['shipping_address'] is Map ? json['shipping_address'] : null,
     );
   }
+
+  bool get isCancellable => status == 'pending' || status == 'awaiting_payment';
 }
 
 class OrderItem {
@@ -55,7 +81,7 @@ class OrderItem {
     return OrderItem(
       productId: json['product_id'] ?? json['productId'] ?? '',
       name: json['name'] ?? '',
-      quantity: json['quantity'] ?? 1,
+      quantity: json['quantity'] ?? json['qty'] ?? 1,
       price: (json['price'] ?? 0).toDouble(),
       emoji: json['emoji'],
     );

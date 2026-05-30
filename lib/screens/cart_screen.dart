@@ -52,7 +52,7 @@ class CartScreen extends StatelessWidget {
                 child: ListView.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: cart.items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (_, i) {
                     final item = cart.items[i];
                     final product = item.product;
@@ -81,7 +81,7 @@ class CartScreen extends StatelessWidget {
                                   ? CachedNetworkImage(
                                       imageUrl: product.imageUrl!,
                                       fit: BoxFit.cover,
-                                      errorWidget: (_, __, ___) => Center(child: Text(product.emoji ?? '🛒', style: const TextStyle(fontSize: 24))),
+                                      errorWidget: (_, _, _) => Center(child: Text(product.emoji ?? '🛒', style: const TextStyle(fontSize: 24))),
                                     )
                                   : Center(child: Text(product.emoji ?? '🛒', style: const TextStyle(fontSize: 24))),
                             ),
