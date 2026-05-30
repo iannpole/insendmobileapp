@@ -60,20 +60,61 @@ class ProductDetailScreen extends StatelessWidget {
             expandedHeight: 300,
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
-              background: product.imageUrl != null && product.imageUrl!.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: product.imageUrl!,
-                      fit: BoxFit.cover,
-                      placeholder: (_, _) => Center(
-                        child: Text(product.emoji ?? '🛒', style: const TextStyle(fontSize: 80)),
-                      ),
-                      errorWidget: (_, _, _) => Center(
-                        child: Text(product.emoji ?? '🛒', style: const TextStyle(fontSize: 80)),
-                      ),
+              background: product.images.isNotEmpty
+                  ? Stack(
+                      children: [
+                        PageView.builder(
+                          itemCount: product.images.length,
+                          itemBuilder: (context, index) {
+                            return CachedNetworkImage(
+                              imageUrl: product.images[index],
+                              fit: BoxFit.cover,
+                              placeholder: (_, _) => Center(
+                                child: Text(product.emoji ?? '🛒', style: const TextStyle(fontSize: 80)),
+                              ),
+                              errorWidget: (_, _, _) => Center(
+                                child: Text(product.emoji ?? '🛒', style: const TextStyle(fontSize: 80)),
+                              ),
+                            );
+                          },
+                        ),
+                        if (product.images.length > 1)
+                          Positioned(
+                            bottom: 16,
+                            left: 0,
+                            right: 0,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: List.generate(product.images.length, (index) {
+                                return Container(
+                                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.white.withValues(alpha: 0.8),
+                                    boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 2)],
+                                  ),
+                                );
+                              }),
+                            ),
+                          ),
+                      ],
                     )
-                  : Center(
-                      child: Text(product.emoji ?? '🛒', style: const TextStyle(fontSize: 80)),
-                    ),
+                  : product.imageUrl != null && product.imageUrl!.isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: product.imageUrl!,
+                          fit: BoxFit.cover,
+                          placeholder: (_, _) => Center(
+                            child: Text(product.emoji ?? '🛒', style: const TextStyle(fontSize: 80)),
+                          ),
+                          errorWidget: (_, _, _) => Center(
+                            child: Text(product.emoji ?? '🛒', style: const TextStyle(fontSize: 80)),
+                          ),
+                        )
+                      : Center(
+                          child: Text(product.emoji ?? '🛒', style: const TextStyle(fontSize: 80)),
+                        ),
             ),
           ),
           SliverToBoxAdapter(
