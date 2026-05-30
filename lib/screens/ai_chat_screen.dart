@@ -7,6 +7,9 @@ import '../models/recipe.dart';
 import '../services/ai_service.dart';
 import '../widgets/ai_recipe_card.dart';
 import 'recipe_detail_screen.dart';
+import 'package:provider/provider.dart';
+import '../providers/cart_provider.dart';
+import '../services/product_service.dart';
 
 class AiChatScreen extends StatefulWidget {
   const AiChatScreen({super.key});
@@ -349,10 +352,49 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         onViewRecipe: () {
                           Navigator.push(context, MaterialPageRoute(builder: (_) => RecipeDetailScreen(recipe: r)));
                         },
-                        onBuyIngredients: () {
+                        onBuyIngredients: () async {
+                          // Show loading indicator
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Silakan cari bahan ini di menu Shop.'), backgroundColor: AppColors.primary),
+                            const SnackBar(content: Text('Mencari bahan di toko...'), backgroundColor: AppColors.info, duration: Duration(seconds: 1)),
                           );
+
+                          try {
+                            final allProducts = await ProductService().getProducts();
+                            final cart = context.read<CartProvider>();
+                            int addedCount = 0;
+
+                            for (String ingredient in r.ingredients) {
+                              final ingredientLower = ingredient.toLowerCase();
+                              // Simple matching logic
+                              final matchedProduct = allProducts.where((p) => 
+                                ingredientLower.contains(p.name.toLowerCase()) || 
+                                p.name.toLowerCase().contains(ingredientLower)
+                              ).firstOrNull;
+
+                              if (matchedProduct != null) {
+                                cart.addProduct(matchedProduct);
+                                addedCount++;
+                              }
+                            }
+
+                            if (mounted) {
+                              if (addedCount > 0) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('$addedCount bahan berhasil dimasukkan ke keranjang!'), backgroundColor: AppColors.primary),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Maaf, bahan belum tersedia di toko saat ini.'), backgroundColor: AppColors.warning),
+                                );
+                              }
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Gagal mencari bahan.'), backgroundColor: AppColors.error),
+                              );
+                            }
+                          }
                         },
                       ),
                     )),

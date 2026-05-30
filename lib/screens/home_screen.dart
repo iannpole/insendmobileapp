@@ -15,6 +15,7 @@ import 'dart:async';
 import 'product_detail_screen.dart';
 import 'recipe_detail_screen.dart';
 import 'market_screen.dart';
+import 'main_shell.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -525,7 +526,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildCategories() {
-    final activeCategories = _dynamicCategories;
+    final activeCategories = _categories;
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
       child: SizedBox(
@@ -542,40 +543,31 @@ class _HomeScreenState extends State<HomeScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (_) => const MarketScreen()),
+                      builder: (_) => const MainShell(initialIndex: 1)),
                 );
               },
               child: Column(
                 children: [
                   Container(
-                    width: 58,
-                    height: 58,
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F3EF),
+                      color: AppColors.surface,
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.08),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
+                      border: Border.all(color: AppColors.cardBorder),
                     ),
-                    child: Center(
-                      child: Icon(
-                        activeCategories[i]['icon'] as IconData,
-                        size: 28,
-                        color: AppColors.primary,
-                      ),
+                    child: Icon(
+                      activeCategories[i]['icon'] as IconData,
+                      size: 24,
+                      color: AppColors.primary,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
-                    activeCategories[i]['name']!,
+                    activeCategories[i]['name'] as String,
                     style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textSecondary,
                     ),
                     textAlign: TextAlign.center,
                   ),

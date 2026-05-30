@@ -189,12 +189,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const BlogScreen()));
               },
             ),
-            const Divider(height: 1, color: AppColors.cardBorder),
-            _menuItem(
-              icon: Icons.favorite_border,
-              label: 'Produk Favorit',
-              onTap: () {},
-            ),
           ],
         ),
       ),

@@ -10,14 +10,15 @@ import 'cart_screen.dart';
 import 'ai_chat_screen.dart';
 import 'order_screen.dart';
 class MainShell extends StatefulWidget {
-  const MainShell({super.key});
+  final int initialIndex;
+  const MainShell({super.key, this.initialIndex = 0});
 
   @override
   State<MainShell> createState() => _MainShellState();
 }
 
 class _MainShellState extends State<MainShell> {
-  int _currentIndex = 0;
+  late int _currentIndex;
 
   final _screens = const [
     HomeScreen(),
@@ -32,6 +33,7 @@ class _MainShellState extends State<MainShell> {
   @override
   void initState() {
     super.initState();
+    _currentIndex = widget.initialIndex;
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) {
         setState(() {
@@ -121,7 +123,7 @@ class _MainShellState extends State<MainShell> {
         image: DecorationImage(
           image: const AssetImage('assets/images/loading.jpeg'),
           fit: BoxFit.cover,
-          colorFilter: ColorFilter.mode(AppColors.primary.withValues(alpha: 0.8), BlendMode.darken),
+          colorFilter: ColorFilter.mode(AppColors.primary.withValues(alpha: 0.7), BlendMode.darken),
         ),
       ),
       child: Center(
@@ -137,15 +139,22 @@ class _MainShellState extends State<MainShell> {
               ),
               child: const Icon(Icons.eco, size: 48, color: AppColors.accent),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 30),
             const CircularProgressIndicator(color: AppColors.accent),
-            const SizedBox(height: 16),
-            const Text(
-              'Memuat Halaman...',
-              style: TextStyle(
-                color: AppColors.accent,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+            const SizedBox(height: 30),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 40),
+              child: Text(
+                '"Setiap Pesanan membantu petani lokal tumbuh sejahtera"',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  fontStyle: FontStyle.italic,
+                  letterSpacing: 0.5,
+                  height: 1.4,
+                ),
               ),
             ),
           ],
