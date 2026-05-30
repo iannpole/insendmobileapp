@@ -119,7 +119,7 @@ class _MainShellState extends State<MainShell> {
       decoration: BoxDecoration(
         color: AppColors.primary,
         image: DecorationImage(
-          image: const NetworkImage('https://images.unsplash.com/photo-1616401784845-180882ba9ba8?auto=format&fit=crop&q=80&w=800'),
+          image: const AssetImage('assets/images/loading.jpeg'),
           fit: BoxFit.cover,
           colorFilter: ColorFilter.mode(AppColors.primary.withValues(alpha: 0.8), BlendMode.darken),
         ),
