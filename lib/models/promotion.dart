@@ -6,6 +6,7 @@ class Promotion {
   final String type;
   final double value;
   final String displayValue;
+  final String? imageUrl;
 
   Promotion({
     required this.id,
@@ -15,6 +16,7 @@ class Promotion {
     required this.type,
     required this.value,
     required this.displayValue,
+    this.imageUrl,
   });
 
   factory Promotion.fromJson(Map<String, dynamic> json) {
@@ -26,6 +28,7 @@ class Promotion {
       type: json['type'] ?? '',
       value: (json['value'] ?? 0.0).toDouble(),
       displayValue: json['display_value'] ?? '',
+      imageUrl: json['image_url'],
     );
   }
 }

@@ -60,7 +60,7 @@ class _MarketScreenState extends State<MarketScreen> {
 
   Future<void> _load() async {
     try {
-      final categoryFilter = _selectedFilter == 0 ? null : _filters[_selectedFilter]['name'] as String;
+      final categoryFilter = _selectedFilter == 0 ? null : (_filters[_selectedFilter]['name'] as String).toLowerCase();
       final searchFilter = _searchCtrl.text.trim().isNotEmpty ? _searchCtrl.text.trim() : null;
       
       final products = await _service.getProducts(category: categoryFilter, search: searchFilter);

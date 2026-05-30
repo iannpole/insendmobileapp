@@ -80,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _startPromoTimer() {
-    _promoTimer = Timer.periodic(const Duration(milliseconds: 1500), (timer) {
+    _promoTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
       if (_promoPageCtrl.hasClients && _promotions.isNotEmpty) {
         int next = _promoPageCtrl.page!.round() + 1;
         if (next >= _promotions.length) next = 0;
@@ -617,29 +617,38 @@ class _HomeScreenState extends State<HomeScreen> {
             final promo = _promotions[index];
             return Stack(
               children: [
-                Positioned(
-                  right: -20,
-                  bottom: -20,
-                  child: Icon(Icons.shopping_basket, size: 100, color: Colors.white.withValues(alpha: 0.2)),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-                        child: Text(promo.code, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFFFF8904))),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(promo.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
-                      const SizedBox(height: 4),
-                      Text(promo.description, style: const TextStyle(fontSize: 12, color: Colors.white)),
-                    ],
+                if (promo.imageUrl != null)
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.network(promo.imageUrl!, fit: BoxFit.cover),
+                    ),
                   ),
-                ),
+                if (promo.imageUrl == null)
+                  Positioned(
+                    right: -20,
+                    bottom: -20,
+                    child: Icon(Icons.shopping_basket, size: 100, color: Colors.white.withValues(alpha: 0.2)),
+                  ),
+                if (promo.imageUrl == null)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+                          child: Text(promo.code, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFFFF8904))),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(promo.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+                        const SizedBox(height: 4),
+                        Text(promo.description, style: const TextStyle(fontSize: 12, color: Colors.white)),
+                      ],
+                    ),
+                  ),
               ],
             );
           },

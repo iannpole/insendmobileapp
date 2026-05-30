@@ -72,8 +72,13 @@ class _LoginScreenState extends State<LoginScreen>
       backgroundColor: Colors.white,
       body: FadeTransition(
         opacity: _fadeAnim,
-        child: Column(
-          children: [
+        child: CustomScrollView(
+          physics: const ClampingScrollPhysics(),
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Column(
+                children: [
             // ── TOP: Logo + tagline ────────────────────────────────────────
             SafeArea(
               bottom: false,
@@ -304,6 +309,9 @@ class _LoginScreenState extends State<LoginScreen>
                       ),
                     ],
                   ),
+                ],
+              ),
+            ),
                 ],
               ),
             ),

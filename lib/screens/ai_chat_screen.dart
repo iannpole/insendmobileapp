@@ -6,6 +6,7 @@ import '../models/ai_message.dart';
 import '../models/recipe.dart';
 import '../services/ai_service.dart';
 import '../widgets/ai_recipe_card.dart';
+import 'recipe_detail_screen.dart';
 
 class AiChatScreen extends StatefulWidget {
   const AiChatScreen({super.key});
@@ -343,7 +344,17 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 // Recipe cards
                 ...msg.recipeCards.map((r) => Padding(
                       padding: const EdgeInsets.only(top: 10),
-                      child: AiRecipeCard(recipe: r),
+                      child: AiRecipeCard(
+                        recipe: r,
+                        onViewRecipe: () {
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => RecipeDetailScreen(recipe: r)));
+                        },
+                        onBuyIngredients: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Silakan cari bahan ini di menu Shop.'), backgroundColor: AppColors.primary),
+                          );
+                        },
+                      ),
                     )),
               ],
             ),
