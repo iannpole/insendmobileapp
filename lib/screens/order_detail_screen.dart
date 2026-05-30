@@ -100,6 +100,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             _buildPaymentCard(),
             const SizedBox(height: 16),
 
+            if (_order.status == 'pending' || _order.status == 'awaiting_payment') ...[
+              _buildPaymentInstructions(),
+              const SizedBox(height: 16),
+            ],
+
             // Actions
             _buildActions(),
             const SizedBox(height: 30),
@@ -296,6 +301,75 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             _paymentRow('Diskon', '- Rp ${_fmt(_order.discountAmount!)}'),
           const Divider(height: 16, color: AppColors.cardBorder),
           _paymentRow('Total', 'Rp ${_fmt(_order.totalPrice)}', isBold: true),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaymentInstructions() {
+    if (_order.paymentMethod == 'qris') {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.cardBorder, width: 0.5)),
+        child: Column(
+          children: [
+            const Text('Silakan Lakukan Pembayaran QRIS', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            const Text('Buka aplikasi e-wallet Anda dan scan QR Code.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary), textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            Image.asset(
+              'assets/images/qris.png',
+              width: 200,
+              errorBuilder: (context, error, stackTrace) => Container(
+                width: 200,
+                height: 200,
+                color: Colors.grey[200],
+                alignment: Alignment.center,
+                child: const Text('Taruh gambar QRIS Anda di\nassets/images/qris.png', textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+              ),
+            ),
+          ],
+        ),
+      );
+    } else if (_order.paymentMethod == 'bank_transfer') {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.cardBorder, width: 0.5)),
+        child: Column(
+          children: [
+            const Text('Instruksi Transfer Bank', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+              child: const Column(
+                children: [
+                  Text('Bank BCA', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                  SizedBox(height: 4),
+                  Text('736 158 9631', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2)),
+                  SizedBox(height: 2),
+                  Text('a/n Alhamid Adriansyah', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text('Harap transfer tepat sesuai nominal.', style: TextStyle(fontSize: 11, color: AppColors.textSecondary), textAlign: TextAlign.center),
+          ],
+        ),
+      );
+    }
+    
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.cardBorder, width: 0.5)),
+      child: const Column(
+        children: [
+          Text('Cash on Delivery (COD)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          SizedBox(height: 6),
+          Text('Siapkan uang tunai pas saat pesanan tiba.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary), textAlign: TextAlign.center),
         ],
       ),
     );

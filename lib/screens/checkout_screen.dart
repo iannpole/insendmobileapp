@@ -339,7 +339,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
               // Payment instructions
               if (_finalPayment == 'qris')
-                _paymentInstruction('Silakan Lakukan Pembayaran QRIS', 'Buka aplikasi e-wallet Anda dan scan QR Code.')
+                _paymentInstruction('Silakan Lakukan Pembayaran QRIS', 'Buka aplikasi e-wallet Anda dan scan QR Code.', isQris: true)
               else if (_finalPayment == 'bank_transfer')
                 _bankTransferInfo()
               else
@@ -385,7 +385,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  Widget _paymentInstruction(String title, String desc) {
+  Widget _paymentInstruction(String title, String desc, {bool isQris = false}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -395,6 +395,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Text(desc, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary), textAlign: TextAlign.center),
+          if (isQris) ...[
+            const SizedBox(height: 16),
+            Image.asset(
+              'assets/images/qris.png',
+              width: 200,
+              errorBuilder: (context, error, stackTrace) => Container(
+                width: 200,
+                height: 200,
+                color: Colors.grey[200],
+                alignment: Alignment.center,
+                child: const Text('Taruh gambar QRIS Anda di\nassets/images/qris.png', textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+              ),
+            ),
+          ]
         ],
       ),
     );
