@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -417,19 +418,30 @@ class _AiChatScreenState extends State<AiChatScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 if (msg.imageUrl != null)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    width: 200,
-                    height: 150,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 5, offset: const Offset(0, 2))
-                      ],
-                      image: DecorationImage(
-                        image: NetworkImage(msg.imageUrl!),
-                        fit: BoxFit.cover,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      width: 200,
+                      height: 150,
+                      decoration: BoxDecoration(
+                        boxShadow: [
+                          BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 5, offset: const Offset(0, 2))
+                        ],
                       ),
+                      child: kIsWeb
+                          ? Container(
+                              color: AppColors.background,
+                              child: const Center(child: Icon(Icons.image, size: 48, color: AppColors.textSecondary)),
+                            )
+                          : Image.file(
+                              File(msg.imageUrl!),
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: AppColors.background,
+                                child: const Center(child: Icon(Icons.broken_image, color: AppColors.textSecondary)),
+                              ),
+                            ),
                     ),
                   ),
                 if (msg.content.isNotEmpty)
@@ -519,10 +531,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     color: AppColors.background,
                     child: const Icon(Icons.image, color: AppColors.textSecondary),
                   )
-                : Image.network(
-                    _pickedImage?.path ?? '',
+                : Image.file(
+                    File(_pickedImage?.path ?? ''),
                     width: 60, height: 60, fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
+                    errorBuilder: (_, __, ___) => Container(
                       width: 60, height: 60, color: AppColors.background,
                       child: const Icon(Icons.image),
                     ),

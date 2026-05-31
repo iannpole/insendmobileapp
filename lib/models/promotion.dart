@@ -7,6 +7,8 @@ class Promotion {
   final double value;
   final String displayValue;
   final String? imageUrl;
+  final String? bgColorStart;
+  final String? bgColorEnd;
 
   Promotion({
     required this.id,
@@ -17,6 +19,8 @@ class Promotion {
     required this.value,
     required this.displayValue,
     this.imageUrl,
+    this.bgColorStart,
+    this.bgColorEnd,
   });
 
   factory Promotion.fromJson(Map<String, dynamic> json) {
@@ -29,6 +33,8 @@ class Promotion {
       value: (json['value'] ?? 0.0).toDouble(),
       displayValue: json['display_value'] ?? '',
       imageUrl: json['image_url'],
+      bgColorStart: json['bg_color_start'],
+      bgColorEnd: json['bg_color_end'],
     );
   }
 }

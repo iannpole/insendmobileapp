@@ -101,6 +101,15 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  Color _parseColor(String? hexColor, Color fallback) {
+    if (hexColor == null || hexColor.isEmpty) return fallback;
+    hexColor = hexColor.toUpperCase().replaceAll('#', '');
+    if (hexColor.length == 6) {
+      hexColor = 'FF$hexColor';
+    }
+    return Color(int.tryParse(hexColor, radix: 16) ?? fallback.value);
+  }
+
   Future<void> _loadLocation() async {
     final loc = await _locationService.getCurrentLocationString();
     if (mounted) {
@@ -592,74 +601,96 @@ class _HomeScreenState extends State<HomeScreen> {
           itemCount: _promotions.length,
           itemBuilder: (context, index) {
             final promo = _promotions[index];
+            final startColor = _parseColor(promo.bgColorStart, const Color(0xFFFF8904));
+            final endColor = _parseColor(promo.bgColorEnd, const Color(0xFFFFB156));
+
             return Container(
               margin: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFFF8904), Color(0xFFFFB156)],
+                gradient: LinearGradient(
+                  colors: [startColor, endColor],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFFF8904).withValues(alpha: 0.3),
+                    color: startColor.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),
                 ],
               ),
-              child: Stack(
-                children: [
-                  if (promo.imageUrl != null)
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Stack(
+                  clipBehavior: Clip.antiAlias,
+                  children: [
+                    if (promo.imageUrl != null)
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: 200, // Widened image area
+                        child: ShaderMask(
+                          shaderCallback: (rect) {
+                            return const LinearGradient(
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                              colors: [Colors.transparent, Colors.black],
+                              stops: [0.0, 0.4], // Smooth blend start
+                            ).createShader(rect);
+                          },
+                          blendMode: BlendMode.dstIn, // Only show image where shader is opaque
+                          child: Image.network(
+                            promo.imageUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(color: endColor),
+                          ),
+                        ),
+                      ),
+                    if (promo.imageUrl == null)
+                      Positioned(
+                        right: -20,
+                        bottom: -20,
+                        child: Icon(Icons.shopping_basket, size: 100, color: Colors.white.withValues(alpha: 0.2)),
+                      ),
                     Positioned(
-                      right: 0,
+                      left: 0,
                       top: 0,
                       bottom: 0,
-                      width: 160,
-                      child: ClipRRect(
-                        borderRadius: const BorderRadius.only(topRight: Radius.circular(16), bottomRight: Radius.circular(16)),
-                        child: Image.network(promo.imageUrl!, fit: BoxFit.cover),
-                      ),
-                    ),
-                  if (promo.imageUrl == null)
-                    Positioned(
-                      right: -20,
-                      bottom: -20,
-                      child: Icon(Icons.shopping_basket, size: 100, color: Colors.white.withValues(alpha: 0.2)),
-                    ),
-                  Container(
-                    width: promo.imageUrl != null ? 240 : double.infinity,
-                    decoration: promo.imageUrl != null ? BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          const Color(0xFFFF8904),
-                          const Color(0xFFFF8904).withValues(alpha: 0.9),
-                          const Color(0xFFFFB156).withValues(alpha: 0.0)
-                        ],
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                    ) : null,
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-                          child: Text(promo.code, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFFFF8904))),
+                      width: promo.imageUrl != null ? 210 : double.infinity,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+                              child: Text(promo.code, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: startColor)),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              promo.name,
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              promo.description,
+                              style: const TextStyle(fontSize: 11, color: Colors.white),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 8),
-                        Text(promo.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
-                        const SizedBox(height: 4),
-                        Text(promo.description, style: const TextStyle(fontSize: 12, color: Colors.white), maxLines: 2, overflow: TextOverflow.ellipsis),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },
