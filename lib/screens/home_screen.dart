@@ -585,45 +585,63 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Container(
-        height: 130,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: const LinearGradient(
-            colors: [Color(0xFFFF8904), Color(0xFFFFB156)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFFF8904).withValues(alpha: 0.3),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
+      child: SizedBox(
+        height: 140,
         child: PageView.builder(
           controller: _promoPageCtrl,
           itemCount: _promotions.length,
           itemBuilder: (context, index) {
             final promo = _promotions[index];
-            return Stack(
-              children: [
-                if (promo.imageUrl != null)
-                  Positioned.fill(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: Image.network(promo.imageUrl!, fit: BoxFit.cover),
+            return Container(
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFF8904), Color(0xFFFFB156)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFFF8904).withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Stack(
+                children: [
+                  if (promo.imageUrl != null)
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: 160,
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.only(topRight: Radius.circular(16), bottomRight: Radius.circular(16)),
+                        child: Image.network(promo.imageUrl!, fit: BoxFit.cover),
+                      ),
                     ),
-                  ),
-                if (promo.imageUrl == null)
-                  Positioned(
-                    right: -20,
-                    bottom: -20,
-                    child: Icon(Icons.shopping_basket, size: 100, color: Colors.white.withValues(alpha: 0.2)),
-                  ),
-                if (promo.imageUrl == null)
-                  Padding(
+                  if (promo.imageUrl == null)
+                    Positioned(
+                      right: -20,
+                      bottom: -20,
+                      child: Icon(Icons.shopping_basket, size: 100, color: Colors.white.withValues(alpha: 0.2)),
+                    ),
+                  Container(
+                    width: promo.imageUrl != null ? 240 : double.infinity,
+                    decoration: promo.imageUrl != null ? BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          const Color(0xFFFF8904),
+                          const Color(0xFFFF8904).withValues(alpha: 0.9),
+                          const Color(0xFFFFB156).withValues(alpha: 0.0)
+                        ],
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                    ) : null,
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -637,11 +655,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: 8),
                         Text(promo.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                         const SizedBox(height: 4),
-                        Text(promo.description, style: const TextStyle(fontSize: 12, color: Colors.white)),
+                        Text(promo.description, style: const TextStyle(fontSize: 12, color: Colors.white), maxLines: 2, overflow: TextOverflow.ellipsis),
                       ],
                     ),
                   ),
-              ],
+                ],
+              ),
             );
           },
         ),

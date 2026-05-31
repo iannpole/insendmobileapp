@@ -52,16 +52,17 @@ class _MainShellState extends State<MainShell> {
               index: _currentIndex,
               children: _screens,
             ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: _isLoading ? null : Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // Cart FAB
+          // Cart FAB (still floating above the bottom bar)
           Consumer<CartProvider>(
             builder: (context, cart, child) {
               if (cart.itemCount == 0) return const SizedBox.shrink();
               return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: 20, right: 16),
                 child: FloatingActionButton.extended(
                   heroTag: 'cartFab',
                   onPressed: () {
@@ -74,42 +75,39 @@ class _MainShellState extends State<MainShell> {
               );
             },
           ),
-          // AI Chat FAB
-          FloatingActionButton(
-            heroTag: 'aiFab',
-            onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const AiChatScreen()));
-            },
-            backgroundColor: AppColors.accent,
-            child: const Icon(Icons.auto_awesome, color: Colors.white),
+          // AI Chat FAB (Docked in center)
+          SizedBox(
+            height: 60,
+            width: 60,
+            child: FloatingActionButton(
+              heroTag: 'aiFab',
+              onPressed: () {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const AiChatScreen()));
+              },
+              backgroundColor: const Color(0xFFC5E063), // Light green like reference
+              elevation: 4,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              child: const Icon(Icons.qr_code_scanner, color: AppColors.primary, size: 28), // Matches reference icon loosely, or auto_awesome
+            ),
           ),
         ],
       ),
-      bottomNavigationBar: _isLoading ? null : Container(
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _navItem(0, Icons.home_outlined, Icons.home, 'Beranda'),
-                _navItem(1, Icons.shopping_bag_outlined, Icons.shopping_bag, 'Shop'),
-                _cartNavItem(),
-                _navItem(3, Icons.receipt_long_outlined, Icons.receipt_long, 'Pemesanan'),
-                _navItem(4, Icons.menu, Icons.menu, 'Menu'),
-              ],
-            ),
+      bottomNavigationBar: _isLoading ? null : BottomAppBar(
+        color: Colors.white,
+        shape: const CircularNotchedRectangle(),
+        notchMargin: 8,
+        elevation: 10,
+        child: SizedBox(
+          height: 60,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _navItem(0, Icons.home_outlined, Icons.home, 'Beranda'),
+              _navItem(1, Icons.shopping_bag_outlined, Icons.shopping_bag, 'Shop', isCart: true),
+              const SizedBox(width: 48), // Center space for FAB
+              _navItem(3, Icons.receipt_long_outlined, Icons.receipt_long, 'Pesanan'),
+              _navItem(4, Icons.person_outline, Icons.person, 'Profil'),
+            ],
           ),
         ),
       ),
@@ -118,22 +116,25 @@ class _MainShellState extends State<MainShell> {
 
   Widget _buildLoadingScreen() {
     return Container(
-      color: const Color(0xFFFFFFF0), // Ivory color
+      color: Colors.white, // Full white background
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(
-              'assets/images/loading_screen.png',
-              height: 300,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => const Icon(Icons.delivery_dining, size: 100, color: AppColors.primary),
+            Expanded(
+              child: Image.asset(
+                'assets/images/loading_screen.png',
+                width: double.infinity,
+                fit: BoxFit.cover, // Crop to fit the background
+                alignment: Alignment.center,
+                errorBuilder: (context, error, stackTrace) => const Icon(Icons.delivery_dining, size: 100, color: AppColors.primary),
+              ),
             ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 20),
             const CircularProgressIndicator(color: AppColors.accent),
-            const SizedBox(height: 30),
+            const SizedBox(height: 20),
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 40),
+              padding: EdgeInsets.fromLTRB(40, 0, 40, 40),
               child: Text(
                 '"Setiap Pesanan membantu petani lokal tumbuh sejahtera"',
                 textAlign: TextAlign.center,
@@ -153,46 +154,10 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
-  Widget _navItem(int index, IconData icon, IconData activeIcon, String label) {
+  Widget _navItem(int index, IconData icon, IconData activeIcon, String label, {bool isCart = false}) {
     final isActive = _currentIndex == index;
     return GestureDetector(
       onTap: () => setState(() => _currentIndex = index),
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isActive ? activeIcon : icon,
-              size: 22,
-              color: index == 4 ? Colors.white : (isActive ? AppColors.accent : AppColors.textOnPrimary.withValues(alpha: 0.4)),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                color: isActive ? AppColors.accent : AppColors.textOnPrimary.withValues(alpha: 0.4),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Special center nav item for Resep that also shows cart badge
-  Widget _cartNavItem() {
-    final isActive = _currentIndex == 2;
-    return GestureDetector(
-      onTap: () => setState(() => _currentIndex = 2),
-      onLongPress: () {
-        // Long press opens cart
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const CartScreen()));
-      },
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -204,40 +169,40 @@ class _MainShellState extends State<MainShell> {
               clipBehavior: Clip.none,
               children: [
                 Icon(
-                  isActive ? Icons.menu_book : Icons.menu_book_outlined,
-                  size: 22,
-                  color: isActive ? AppColors.accent : AppColors.textOnPrimary.withValues(alpha: 0.4),
+                  isActive ? activeIcon : icon,
+                  size: 24,
+                  color: isActive ? AppColors.primary : Colors.grey.withValues(alpha: 0.6),
                 ),
-                // Cart badge
-                Consumer<CartProvider>(
-                  builder: (_, cart, _) {
-                    if (cart.itemCount == 0) return const SizedBox.shrink();
-                    return Positioned(
-                      top: -6,
-                      right: -10,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFF8904),
-                          borderRadius: BorderRadius.circular(10),
+                if (isCart)
+                  Consumer<CartProvider>(
+                    builder: (_, cart, _) {
+                      if (cart.itemCount == 0) return const SizedBox.shrink();
+                      return Positioned(
+                        top: -4,
+                        right: -8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFF8904),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            '${cart.itemCount}',
+                            style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w700, color: Colors.white),
+                          ),
                         ),
-                        child: Text(
-                          '${cart.itemCount}',
-                          style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w700, color: Colors.white),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
               ],
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 4),
             Text(
-              'Resep',
+              label,
               style: TextStyle(
                 fontSize: 10,
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                color: isActive ? AppColors.accent : AppColors.textOnPrimary.withValues(alpha: 0.4),
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                color: isActive ? AppColors.primary : Colors.grey.withValues(alpha: 0.8),
               ),
             ),
           ],
@@ -245,6 +210,8 @@ class _MainShellState extends State<MainShell> {
       ),
     );
   }
+
+  // _cartNavItem removed as badge is now on Shop item
 
   String _fmt(double v) {
     final s = v.toStringAsFixed(0);
