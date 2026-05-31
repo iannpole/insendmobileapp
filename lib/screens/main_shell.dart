@@ -85,7 +85,7 @@ class _MainShellState extends State<MainShell> {
           ),
         ],
       ),
-      bottomNavigationBar: Container(
+      bottomNavigationBar: _isLoading ? null : Container(
         decoration: BoxDecoration(
           color: AppColors.primary,
           boxShadow: [
@@ -118,26 +118,16 @@ class _MainShellState extends State<MainShell> {
 
   Widget _buildLoadingScreen() {
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        image: DecorationImage(
-          image: const AssetImage('assets/images/loading.jpeg'),
-          fit: BoxFit.cover,
-          colorFilter: ColorFilter.mode(AppColors.primary.withValues(alpha: 0.7), BlendMode.darken),
-        ),
-      ),
+      color: const Color(0xFFFFFFF0), // Ivory color
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: AppColors.accent.withValues(alpha: 0.2),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.eco, size: 48, color: AppColors.accent),
+            Image.asset(
+              'assets/images/loading_screen.png',
+              height: 300,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) => const Icon(Icons.delivery_dining, size: 100, color: AppColors.primary),
             ),
             const SizedBox(height: 30),
             const CircularProgressIndicator(color: AppColors.accent),
@@ -148,7 +138,7 @@ class _MainShellState extends State<MainShell> {
                 '"Setiap Pesanan membantu petani lokal tumbuh sejahtera"',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.primary,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                   fontStyle: FontStyle.italic,
