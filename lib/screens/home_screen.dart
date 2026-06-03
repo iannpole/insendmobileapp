@@ -595,7 +595,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: SizedBox(
-        height: 140,
+        height: 155, // Increased height to fit full text
         child: PageView.builder(
           controller: _promoPageCtrl,
           itemCount: _promotions.length,
@@ -674,15 +674,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(height: 6),
                             Text(
                               promo.name,
-                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
-                              maxLines: 1,
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white, height: 1.2),
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 4),
                             Text(
                               promo.description,
-                              style: const TextStyle(fontSize: 11, color: Colors.white),
-                              maxLines: 2,
+                              style: const TextStyle(fontSize: 11, color: Colors.white, height: 1.3),
+                              maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ],

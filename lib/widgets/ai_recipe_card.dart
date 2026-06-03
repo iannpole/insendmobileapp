@@ -32,37 +32,49 @@ class AiRecipeCard extends StatelessWidget {
       ),
       child: Column(
         children: [
+          // Recipe image at top
+          if (recipe.resolvedImageUrl != null)
+            ClipRRect(
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
+              ),
+              child: Image.network(
+                recipe.resolvedImageUrl!,
+                height: 130,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  height: 60,
+                  color: AppColors.doneBg,
+                  child: Center(child: Text(recipe.emoji ?? '🍽', style: const TextStyle(fontSize: 36))),
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.all(12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: AppColors.doneBg,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: Text(
-                      recipe.emoji ?? '🍽',
-                      style: const TextStyle(fontSize: 28),
+                if (recipe.resolvedImageUrl == null) ...[
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: AppColors.doneBg,
+                      borderRadius: BorderRadius.circular(12),
                     ),
+                    child: Center(child: Text(recipe.emoji ?? '🍽', style: const TextStyle(fontSize: 28))),
                   ),
-                ),
-                const SizedBox(width: 12),
+                  const SizedBox(width: 12),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         recipe.title,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                       ),
                       const SizedBox(height: 6),
                       Wrap(
@@ -71,7 +83,7 @@ class AiRecipeCard extends StatelessWidget {
                         children: [
                           _buildBadge(Icons.timer_outlined, recipe.cookTimeDisplay),
                           _buildBadge(Icons.people_outline, recipe.servingsDisplay),
-                          _buildBadge(Icons.star_outline, recipe.difficulty ?? "Mudah", color: Colors.orange),
+                          _buildBadge(Icons.star_outline, recipe.difficulty ?? 'Mudah', color: Colors.orange),
                         ],
                       ),
                     ],

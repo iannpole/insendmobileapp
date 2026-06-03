@@ -1,9 +1,11 @@
 import 'recipe.dart';
+import 'product.dart';
 
 class AiMessage {
   final String role; // 'user' or 'assistant'
   final String content;
   final List<Recipe> recipeCards;
+  final List<Product> productCards;
   final String? imageUrl;
   final DateTime timestamp;
 
@@ -11,6 +13,7 @@ class AiMessage {
     required this.role,
     required this.content,
     this.recipeCards = const [],
+    this.productCards = const [],
     this.imageUrl,
     DateTime? timestamp,
   }) : timestamp = timestamp ?? DateTime.now();
@@ -22,8 +25,12 @@ class AiMessage {
     return AiMessage(
       role: json['role'] ?? 'assistant',
       content: json['content'] ?? '',
-      recipeCards: (json['recipe_cards'] as List?)
+      recipeCards: (json['recipe_cards'] ?? json['recipes'] as List?)
               ?.map((e) => Recipe.fromJson(e))
+              .toList() ??
+          [],
+      productCards: (json['products'] as List?)
+              ?.map((e) => Product.fromJson(e))
               .toList() ??
           [],
       imageUrl: json['image_url'],

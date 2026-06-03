@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../core/constants.dart';
 import '../models/ai_message.dart';
+import '../models/product.dart';
 import '../models/recipe.dart';
 import '../services/ai_service.dart';
 import '../widgets/ai_recipe_card.dart';
@@ -90,9 +91,18 @@ class _AiChatScreenState extends State<AiChatScreen> {
       _conversationId = reply['conversation_id'] ?? _conversationId;
 
       final content = reply['message'] ?? reply['content'] ?? reply['reply'] ?? '';
+
+      // Parse recipe cards
       final recipeCardsJson = reply['recipe_cards'] ?? reply['recipes'] ?? [];
       final recipeCards = (recipeCardsJson as List?)
-              ?.map((e) => Recipe.fromJson(e))
+              ?.map((e) => Recipe.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [];
+
+      // Parse product cards (direct purchase option)
+      final productCardsJson = reply['products'] ?? [];
+      final productCards = (productCardsJson as List?)
+              ?.map((e) => Product.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [];
 
@@ -102,6 +112,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
             role: 'assistant',
             content: content,
             recipeCards: recipeCards,
+            productCards: productCards,
           ));
           _sending = false;
           _pickedImage = null;
@@ -345,6 +356,84 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     ],
                   ),
                 ),
+                // Product cards (Direct Buy)
+                if (msg.productCards.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  const Text('🛒 Bahan yang Tersedia di Toko:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary)),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 180,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: msg.productCards.length,
+                      itemBuilder: (context, index) {
+                        final product = msg.productCards[index];
+                        return Container(
+                          width: 130,
+                          margin: const EdgeInsets.only(right: 12),
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.cardBorder),
+                            boxShadow: [
+                              BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 4, offset: const Offset(0, 2))
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: AppColors.background,
+                                    borderRadius: BorderRadius.circular(8),
+                                    image: product.imageUrl != null && product.imageUrl!.isNotEmpty
+                                        ? DecorationImage(
+                                            image: NetworkImage(product.imageUrl!),
+                                            fit: BoxFit.cover,
+                                            onError: (_, __) => null,
+                                          )
+                                        : null,
+                                  ),
+                                  child: (product.imageUrl == null || product.imageUrl!.isEmpty) 
+                                      ? const Center(child: Icon(Icons.inventory_2_outlined, color: AppColors.textSecondary)) 
+                                      : null,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                              Text(product.unit ?? '', style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                              const SizedBox(height: 4),
+                              Text('Rp${product.price.toInt()}', style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.bold)),
+                              const SizedBox(height: 6),
+                              SizedBox(
+                                width: double.infinity,
+                                height: 28,
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primary,
+                                    padding: EdgeInsets.zero,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                                    elevation: 0,
+                                  ),
+                                  onPressed: () {
+                                    context.read<CartProvider>().addProduct(product);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text('${product.name} dimasukkan ke keranjang!'), backgroundColor: AppColors.primary, duration: const Duration(seconds: 1)),
+                                    );
+                                  },
+                                  child: const Text('+ Beli', style: TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.bold)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 // Recipe cards
                 ...msg.recipeCards.map((r) => Padding(
                       padding: const EdgeInsets.only(top: 10),

@@ -52,17 +52,16 @@ class _MainShellState extends State<MainShell> {
               index: _currentIndex,
               children: _screens,
             ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: _isLoading ? null : Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // Cart FAB (still floating above the bottom bar)
+          // Cart FAB
           Consumer<CartProvider>(
             builder: (context, cart, child) {
               if (cart.itemCount == 0) return const SizedBox.shrink();
               return Padding(
-                padding: const EdgeInsets.only(bottom: 20, right: 16),
+                padding: const EdgeInsets.only(bottom: 16),
                 child: FloatingActionButton.extended(
                   heroTag: 'cartFab',
                   onPressed: () {
@@ -75,41 +74,80 @@ class _MainShellState extends State<MainShell> {
               );
             },
           ),
-          // AI Chat FAB (Docked in center)
-          SizedBox(
-            height: 60,
-            width: 60,
-            child: FloatingActionButton(
-              heroTag: 'aiFab',
-              onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const AiChatScreen()));
-              },
-              backgroundColor: const Color(0xFFC5E063), // Light green like reference
-              elevation: 4,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-              child: const Icon(Icons.qr_code_scanner, color: AppColors.primary, size: 28), // Matches reference icon loosely, or auto_awesome
-            ),
+          // AI Chat FAB
+          FloatingActionButton(
+            heroTag: 'aiFab',
+            onPressed: () {
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const AiChatScreen()));
+            },
+            backgroundColor: const Color(0xFFC5E063), // AI theme color
+            elevation: 4,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: const Icon(Icons.auto_awesome, color: AppColors.primary, size: 28), // AI themed icon
           ),
         ],
       ),
-      bottomNavigationBar: _isLoading ? null : BottomAppBar(
-        color: Colors.white,
-        shape: const CircularNotchedRectangle(),
-        notchMargin: 8,
+      bottomNavigationBar: _isLoading ? null : BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) => setState(() => _currentIndex = index),
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: Colors.white,
+        selectedItemColor: AppColors.primary,
+        unselectedItemColor: Colors.grey.withValues(alpha: 0.6),
+        selectedLabelStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
+        unselectedLabelStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w500),
         elevation: 10,
-        child: SizedBox(
-          height: 60,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _navItem(0, Icons.home_outlined, Icons.home, 'Beranda'),
-              _navItem(1, Icons.shopping_bag_outlined, Icons.shopping_bag, 'Shop', isCart: true),
-              const SizedBox(width: 48), // Center space for FAB
-              _navItem(3, Icons.receipt_long_outlined, Icons.receipt_long, 'Pesanan'),
-              _navItem(4, Icons.person_outline, Icons.person, 'Profil'),
-            ],
+        items: [
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home),
+            label: 'Beranda',
           ),
-        ),
+          BottomNavigationBarItem(
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(Icons.shopping_bag_outlined),
+                Consumer<CartProvider>(
+                  builder: (_, cart, _) {
+                    if (cart.itemCount == 0) return const SizedBox.shrink();
+                    return Positioned(
+                      top: -4,
+                      right: -8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFF8904),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '${cart.itemCount}',
+                          style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w700, color: Colors.white),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+            activeIcon: const Icon(Icons.shopping_bag),
+            label: 'Shop',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.restaurant_menu),
+            label: 'Resep',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.receipt_long_outlined),
+            activeIcon: Icon(Icons.receipt_long),
+            label: 'Pesanan',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            activeIcon: Icon(Icons.person),
+            label: 'Profil',
+          ),
+        ],
       ),
     );
   }

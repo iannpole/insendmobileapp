@@ -45,8 +45,8 @@ class OrderService {
         'payment_method': paymentMethod,
         'delivery_fee': deliveryFee,
         'discount_amount': discountAmount,
-        'promo_code': ?promoCode,
-        'notes': ?notes,
+        if (promoCode != null) 'promo_code': promoCode,
+        if (notes != null) 'notes': notes,
       },
     );
     final data = response.data['data'] ?? response.data;
