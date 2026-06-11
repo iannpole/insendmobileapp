@@ -4,6 +4,8 @@ import '../core/constants.dart';
 import '../models/product.dart';
 import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
+import '../providers/home_provider.dart';
+import '../widgets/product_card.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
@@ -229,6 +231,56 @@ class ProductDetailScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 32),
+                  const Text(
+                    'Rekomendasi Produk',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  ),
+                  const SizedBox(height: 12),
+                  Consumer<HomeProvider>(
+                    builder: (context, provider, child) {
+                      final recommendations = provider.products.where((p) => p.id != product.id).toList();
+                      recommendations.shuffle();
+                      final displayProducts = recommendations.take(4).toList();
+                      
+                      if (displayProducts.isEmpty) return const SizedBox.shrink();
+                      
+                      return SizedBox(
+                        height: 240,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: displayProducts.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 12),
+                          clipBehavior: Clip.none,
+                          itemBuilder: (context, index) {
+                            return SizedBox(
+                              width: 160,
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ProductDetailScreen(product: displayProducts[index])));
+                                },
+                                child: ProductCard(
+                                  product: displayProducts[index],
+                                  animationIndex: index,
+                                  onAdd: () {
+                                    context.read<CartProvider>().addProduct(displayProducts[index]);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('${displayProducts[index].name} ditambahkan'),
+                                        backgroundColor: AppColors.primary,
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 40),
                 ],
               ),
             ),

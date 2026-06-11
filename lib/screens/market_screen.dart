@@ -26,14 +26,14 @@ class _MarketScreenState extends State<MarketScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
 
   final List<Map<String, dynamic>> _filters = [
-    {'name': 'Semua', 'icon': Icons.dashboard_rounded},
-    {'name': 'Sayuran', 'icon': Icons.eco_rounded},
-    {'name': 'Buah', 'icon': Icons.apple},
-    {'name': 'Daging', 'icon': Icons.set_meal_rounded},
-    {'name': 'Seafood', 'icon': Icons.waves_rounded},
-    {'name': 'Bumbu', 'icon': Icons.local_fire_department_rounded},
-    {'name': 'Susu & Telur', 'icon': Icons.egg_rounded},
-    {'name': 'Camilan', 'icon': Icons.cookie_rounded},
+    {'name': 'Semua', 'icon': Icons.dashboard_rounded, 'slug': null},
+    {'name': 'Sayuran', 'icon': Icons.eco_rounded, 'slug': 'sayuran-segar'},
+    {'name': 'Buah', 'icon': Icons.apple, 'slug': 'buah-segar'},
+    {'name': 'Daging', 'icon': Icons.set_meal_rounded, 'slug': 'daging-dan-seafood'},
+    {'name': 'Seafood', 'icon': Icons.waves_rounded, 'slug': 'daging-dan-seafood'},
+    {'name': 'Bumbu', 'icon': Icons.local_fire_department_rounded, 'slug': 'bumbu-dan-rempah'},
+    {'name': 'Susu & Telur', 'icon': Icons.egg_rounded, 'slug': 'protein'},
+    {'name': 'Sembako', 'icon': Icons.shopping_basket_rounded, 'slug': 'sembako'},
   ];
 
   @override
@@ -60,7 +60,7 @@ class _MarketScreenState extends State<MarketScreen> {
 
   Future<void> _load() async {
     try {
-      final categoryFilter = _selectedFilter == 0 ? null : (_filters[_selectedFilter]['name'] as String).toLowerCase();
+      final categoryFilter = _filters[_selectedFilter]['slug'] as String?;
       final searchFilter = _searchCtrl.text.trim().isNotEmpty ? _searchCtrl.text.trim() : null;
       
       final products = await _service.getProducts(category: categoryFilter, search: searchFilter);

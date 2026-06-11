@@ -59,8 +59,8 @@ class _OrderScreenState extends State<OrderScreen> {
                               _buildTracking(_orders[0]),
                             // Order cards
                             ..._orders.where((o) {
-                              if (_selectedTab == 0) return o.status == 'pending' || o.status == 'processing' || o.status == 'shipped' || o.status == 'active';
-                              if (_selectedTab == 1) return o.status == 'completed' || o.status == 'done' || o.status == 'selesai';
+                              if (_selectedTab == 0) return o.status == 'pending' || o.status == 'awaiting_payment' || o.status == 'paid' || o.status == 'processing' || o.status == 'shipped' || o.status == 'active';
+                              if (_selectedTab == 1) return o.status == 'delivered' || o.status == 'completed' || o.status == 'done' || o.status == 'selesai';
                               if (_selectedTab == 2) return o.status == 'cancelled' || o.status == 'dibatalkan';
                               return true;
                             }).map((o) => _buildOrderCard(o)),
@@ -329,16 +329,22 @@ class _OrderScreenState extends State<OrderScreen> {
     String label;
     switch (status) {
       case 'pending':
+      case 'awaiting_payment':
         bg = AppColors.pendingBg; fg = AppColors.pendingFg; label = 'Menunggu';
         break;
+      case 'paid':
       case 'processing':
         bg = AppColors.processingBg; fg = AppColors.processingFg; label = 'Diproses';
         break;
       case 'shipped':
         bg = AppColors.shippedBg; fg = AppColors.shippedFg; label = 'Dikirim';
         break;
+      case 'delivered':
       case 'completed':
         bg = AppColors.doneBg; fg = AppColors.doneFg; label = 'Selesai';
+        break;
+      case 'cancelled':
+        bg = AppColors.error.withOpacity(0.1); fg = AppColors.error; label = 'Dibatalkan';
         break;
       default:
         bg = AppColors.pendingBg; fg = AppColors.pendingFg; label = status;

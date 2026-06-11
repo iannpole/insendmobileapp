@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 import '../core/constants.dart';
 import '../models/product.dart';
 
@@ -112,11 +113,10 @@ class _ProductCardState extends State<ProductCard>
                             fit: BoxFit.cover,
                             width: double.infinity,
                             height: double.infinity,
-                            placeholder: (_, _) => Center(
-                              child: Text(
-                                product.emoji ?? '🛒',
-                                style: const TextStyle(fontSize: 36),
-                              ),
+                            placeholder: (_, _) => Shimmer.fromColors(
+                              baseColor: Colors.grey[300]!,
+                              highlightColor: Colors.grey[100]!,
+                              child: Container(color: Colors.white),
                             ),
                             errorWidget: (_, _, _) => Center(
                               child: Text(

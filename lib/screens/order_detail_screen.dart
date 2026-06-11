@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/constants.dart';
 import '../models/order.dart';
 import '../services/order_service.dart';
+import 'review_screen.dart';
 
 class OrderDetailScreen extends StatefulWidget {
   final Order order;
@@ -417,6 +418,34 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             ),
           ),
         if (canCancel) const SizedBox(height: 10),
+        
+        if (_order.status == 'delivered' || _order.status == 'completed') ...[
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton.icon(
+              onPressed: () async {
+                final result = await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => ReviewScreen(order: _order)),
+                );
+                if (result == true) {
+                  // Optionally could refresh order state if needed, but for now just go back to list
+                  Navigator.pop(context, true); 
+                }
+              },
+              icon: const Icon(Icons.star_outline),
+              label: const Text('Beri Ulasan'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.textOnPrimary,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        
         SizedBox(
           width: double.infinity,
           height: 50,

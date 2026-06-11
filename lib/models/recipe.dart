@@ -45,12 +45,17 @@ class Recipe {
       imagesList = rawImages.map((e) => e.toString()).toList();
     }
 
-    // First image URL
+    // First image URL — backend sends 'thumbnail' for list, full 'images' for detail
     String? firstImage;
     if (imagesList.isNotEmpty) {
       firstImage = imagesList[0];
     } else {
-      firstImage = json['image_url'] ?? json['image'];
+      // 'thumbnail' is sent by RecipeResource in list view (bandwidth optimization)
+      firstImage = json['thumbnail'] ?? json['image_url'] ?? json['image'];
+    }
+    // Also populate imagesList from thumbnail if images was empty (list view)
+    if (imagesList.isEmpty && firstImage != null) {
+      imagesList = [firstImage];
     }
 
     // Parse ingredients - can be list of strings or list of objects
@@ -70,7 +75,7 @@ class Recipe {
     if (rawSteps is List) {
       stepsList = rawSteps.map((e) {
         if (e is String) return e;
-        if (e is Map) return e['description']?.toString() ?? e.toString();
+        if (e is Map) return (e['instruction'] ?? e['description'])?.toString() ?? e.toString();
         return e.toString();
       }).toList();
     }
